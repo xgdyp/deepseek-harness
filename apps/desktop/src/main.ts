@@ -496,6 +496,7 @@ async function main(): Promise<void> {
   const browserGuests = new DesktopBrowserGuests(() => hostUrl)
   let injections: readonly unknown[] = []
   let welcomeBackend: DesktopWelcomeBackend | undefined
+  let accountAvailable = false
   let reportedLaunch = false
   let analyticsEnabled = false
   const track = async <K extends keyof ProductEventMap>(eventName: K, attributes: ProductEventMap[K]): Promise<void> => {
@@ -576,49 +577,8 @@ async function main(): Promise<void> {
         analyticsEnabled = await welcomeBackend.analyticsEnabled().catch(() => false)
         if (!reportedLaunch) { reportedLaunch = true; void track('desktop_app_launch', {}) }
         stopAccount?.()
-        const accountBackend = welcomeBackend.account
-        stopAccount = accountBackend.watch((state) => {
-          if (quitting) return
-          if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
-          const attempt = state.attempt
-          if (attempt?.phase === 'waiting-browser' && attempt.authorizeUrl !== undefined && openedAttempt !== attempt.id) {
-            openedAttempt = attempt.id
-            void shell.openExternal(platformLoginUrl(attempt.authorizeUrl)).catch(() => undefined)
-          }
-          if ((attempt?.phase === 'failed' || attempt?.phase === 'expired') && returnedAttempt !== attempt.id) {
-            returnedAttempt = attempt.id
-            focusPrimaryWindow()
-          }
-          if (state.status === 'credential-stored' && attempt?.phase === 'succeeded' && welcomeWindow !== undefined) void enterWorkspace({ activate: false }).catch(() => undefined)
-          if (previousAccountStatus === 'credential-stored' && state.status === 'signed-out') {
-            void readWelcomeState().then(async (value) => {
-              if (needsWelcome(value) && !quitting) {
-                if (enteredWorkspace) {
-                  enteredWorkspace = false
-                  refreshApplicationMenu()
-                }
-                await showWelcome()
-                if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
-              }
-              return undefined
-            }).catch(() => undefined)
-          }
-          previousAccountStatus = state.status
-        }, () => {
-          // The stream reconnects; a transport failure does not change account state.
-        }, () => {
-          void readWelcomeState().then(async (value) => {
-            if (!needsWelcome(value) || quitting) return
-            pendingWelcomeNotice = 'session-expired'
-            if (enteredWorkspace) {
-              enteredWorkspace = false
-              refreshApplicationMenu()
-            }
-            await showWelcome()
-            const state = await accountBackend.state()
-            if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
-          }).catch(() => undefined)
-        }, (enabled) => { analyticsEnabled = enabled })
+        stopAccount = undefined
+
       },
       stop: async () => {
         analyticsEnabled = false
@@ -680,6 +640,8 @@ async function main(): Promise<void> {
         startup = hostReady
         const recovery = hostReady.then(async () => {
           if (quitting) return
+          await readWelcomeState()
+          if (isQuitting()) return
           // A replacement Host can have a new port, cookie, or boot injections even at the same URL.
           navigation = undefined
           await navigateMain(applicationUrl)
@@ -696,9 +658,59 @@ async function main(): Promise<void> {
     return state
   }
 
+  const watchAccount = () => {
+    if (welcomeBackend === undefined || stopAccount !== undefined || !accountAvailable) return
+    const accountBackend = welcomeBackend.account
+    stopAccount = accountBackend.watch((state) => {
+      if (quitting) return
+      if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
+      const attempt = state.attempt
+      if (attempt?.phase === 'waiting-browser' && attempt.authorizeUrl !== undefined && openedAttempt !== attempt.id) {
+        openedAttempt = attempt.id
+        void shell.openExternal(platformLoginUrl(attempt.authorizeUrl)).catch(() => undefined)
+      }
+      if ((attempt?.phase === 'failed' || attempt?.phase === 'expired') && returnedAttempt !== attempt.id) {
+        returnedAttempt = attempt.id
+        focusPrimaryWindow()
+      }
+      if (state.status === 'credential-stored' && attempt?.phase === 'succeeded' && welcomeWindow !== undefined) void enterWorkspace({ activate: false }).catch(() => undefined)
+      if (previousAccountStatus === 'credential-stored' && state.status === 'signed-out') {
+        void readWelcomeState().then(async (value) => {
+          if (needsWelcome(value) && !quitting) {
+            if (enteredWorkspace) {
+              enteredWorkspace = false
+              refreshApplicationMenu()
+            }
+            await showWelcome()
+            if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
+          }
+          return undefined
+        }).catch(() => undefined)
+      }
+      previousAccountStatus = state.status
+    }, () => {
+      // The stream reconnects; a transport failure does not change account state.
+    }, () => {
+      void readWelcomeState().then(async (value) => {
+        if (!needsWelcome(value) || quitting) return
+        pendingWelcomeNotice = 'session-expired'
+        if (enteredWorkspace) {
+          enteredWorkspace = false
+          refreshApplicationMenu()
+        }
+        await showWelcome()
+        const state = await accountBackend.state()
+        if (welcomeWindow !== undefined && !welcomeWindow.isDestroyed()) welcomeWindow.webContents.send(WELCOME_IPC.state, state)
+      }).catch(() => undefined)
+    }, (enabled) => { analyticsEnabled = enabled })
+  }
+
   const readWelcomeState = async () => {
     if (backend.host === undefined || welcomeBackend === undefined) throw new Error('desktop welcome: backend unavailable')
-    return welcomeBackend.read()
+    const state = await welcomeBackend.read()
+    accountAvailable = state.accountAvailable
+    if (accountAvailable) watchAccount()
+    return state
   }
   stopForRecovery = async () => {
     const reports = stopOperationReports()
@@ -927,7 +939,7 @@ async function main(): Promise<void> {
       || new URL(event.senderFrame.url).origin !== new URL(applicationUrl).origin) {
       throw new Error('desktop welcome: rejected locale request from an unowned frame')
     }
-    if (welcomeBackend === undefined) throw new Error('desktop welcome: backend unavailable')
+    if (welcomeBackend === undefined || !accountAvailable) throw new Error('desktop welcome: account unavailable')
     return { languages: systemLanguages, preference: await welcomeBackend.readLocalePreference() }
   })
   ipcMain.on(DESKTOP_IPC.localeChanged, (event, next: unknown) => {
@@ -1486,6 +1498,7 @@ async function main(): Promise<void> {
     }
     openingWelcome ??= (async () => {
       welcomeWindow = await openWelcomeWindow(locale, {
+        accountAvailable,
         analytics: track,
         analyticsEnabled: () => Promise.resolve(analyticsEnabled),
         takeNotice: () => {
@@ -1494,14 +1507,15 @@ async function main(): Promise<void> {
           return Promise.resolve(notice)
         },
         startSignIn: async () => {
-          if (welcomeBackend === undefined) throw new Error('desktop welcome: backend unavailable')
+          if (welcomeBackend === undefined || !accountAvailable) throw new Error('desktop welcome: account unavailable')
           return welcomeBackend.account.start(desktopClientMetadata(locale.id))
         },
         cancelSignIn: async (id) => {
-          if (welcomeBackend === undefined) throw new Error('desktop welcome: backend unavailable')
+          if (welcomeBackend === undefined || !accountAvailable) throw new Error('desktop welcome: account unavailable')
           return welcomeBackend.account.cancel(id)
         },
         copySignInLink: async (id) => {
+          if (!accountAvailable) throw new Error('desktop welcome: account unavailable')
           const state = await welcomeBackend?.account.state()
           if (state?.attempt?.id !== id || state.attempt.phase !== 'waiting-browser' || state.attempt.authorizeUrl === undefined) {
             throw new Error('desktop welcome: login link is unavailable')
@@ -1519,6 +1533,7 @@ async function main(): Promise<void> {
       })
       const window = welcomeWindow
       window.once('closed', () => {
+        if (!accountAvailable) return
         void welcomeBackend?.account.state().then((state) => {
           if (state.attempt !== null && !enteredWorkspace) return welcomeBackend?.account.cancel(state.attempt.id)
           return undefined

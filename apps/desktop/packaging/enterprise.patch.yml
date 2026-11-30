@@ -1,0 +1,38 @@
+# Enterprise defaults; ordinary profile/home patches may override these rows.
+- id: session-log-deepseek
+  disabled: true
+- id: plugin-package-inventory-deepseek
+  disabled: true
+- id: session-telemetry-otel
+  disabled: true
+- id: product-analytics
+  disabled: true
+- id: desktop-product-telemetry
+  disabled: true
+- id: deepseek-account
+  disabled: true
+- id: llm-deepseek-account
+  disabled: true
+- id: web-search-deepseek
+  disabled: true
+- id: web-deepseek-api
+  disabled: true
+- id: ui-settings-account
+  disabled: true
+- id: ui-account-notifications
+  disabled: true
+# Disable automatic Web credential onboarding, not the manual Models settings.
+- id: ui-settings-models
+  config:
+    credentialOnboarding: false
+# Remove phone QR login and device-pairing routes as well as their settings UI.
+- id: remote-connection
+  disabled: true
+- id: web
+  config:
+    fetchProvider: http
+- id: tool-web
+  config:
+    search: false
+    fetch: true
+    searchTimeoutMs: 60000

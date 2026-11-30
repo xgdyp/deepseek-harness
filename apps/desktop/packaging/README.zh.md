@@ -69,6 +69,8 @@ production 发布使用产品版本本身，不传 `--build-version`。其上传
 
 ## 配置与本地构建
 
+需要企业默认配置时，在构建环境或机器 preset 中设置仅构建时使用的 `DSH_DESKTOP_ENTERPRISE_PATCH=1`。运行时准备会在完整性封存前将 [enterprise.patch.yml](enterprise.patch.yml) 追加到暂存 Web bundle，普通构建不变。它禁用列出的九个插件、官方账号 UI、Web 自动 API-key 引导及手机二维码登录/设备配对，保留手动模型设置和 HTTP 抓取，并从暂存的标准、PTC 和 Creator 预设生成仅抓取的覆盖配置，无需维护预设源码副本。显式提供不支持的值会使准备失败。这是普通 bundle 配置：profile/home patch 可以覆盖它，它不限制任意代码、HTTP 目的地址、模型端点或更新服务。测试覆盖暂存组合和归档 manifest 清理，不代表已完成签名 Windows 安装包验收。
+
 macOS 和 Windows 未签名安装包使用与本地 Web 构建相同的本地化 **DSH 本地构建** 标签及版本/commit 徽标。签名安装包保留官方品牌，包括 test 部署和跳过公证的 macOS 构建。原生应用及安装器名称不变。
 
 本地 Windows 命令通过 `DSH_PACKAGING_CONFIG_DIR` 指定机器配置绝对目录，通过 `DSH_PACKAGING_PRESET` 选择 `test` 或 `production`。加载器读取 `presets/<preset>.env`；签名命令另读 `secrets/windows-signing.env`。相对证书和 SignTool 路径以声明它们的文件所在目录为基准。公开 preset 拒绝凭据，签名文件不能覆盖公开配置。配置缺失立即失败，不回退到 `.env.windows`；不选择 preset 的命令保留原 dotenv 行为。未签名和仅准备 preset 不读取签名文件。缓存维护也只读取公开 preset 配置。签名测试包还需现有下载 origin 和 release ID，但无需上传凭据。本地 preset 命令使用 `--build-version auto` 时仅按本地产物编号；Actions 使用运行编号和重试次数。

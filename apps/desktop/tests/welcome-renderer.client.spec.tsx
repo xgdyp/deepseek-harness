@@ -11,10 +11,11 @@ import type { WelcomeSaveResult, WelcomeNotice } from '../src/welcome-api.ts'
 const html = readFileSync(join(import.meta.dirname, '../renderer/welcome.html'), 'utf8')
 afterEach(cleanup)
 
-function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined)) {
+function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined), accountAvailable = true) {
   cleanup()
   const stopAccount = vi.fn()
   const api = {
+    accountAvailable,
     takeNotice,
     analytics: vi.fn(async (_event: string, _attributes: object) => {}),
     analyticsEnabled: async () => true,
@@ -48,6 +49,18 @@ function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotic
 }
 
 describe('desktop welcome presentation', () => {
+  it.each(['zh-CN', 'en'])('opens key-only onboarding without an account subscription in %s', async (language) => {
+    const view = mount(language, undefined, false)
+    expect(view.api.onAccountState).not.toHaveBeenCalled()
+    expect(view.button('#back-to-login').hidden).toBe(true)
+    expect(view.document.activeElement).toBe(view.input)
+    view.enterKey('sk-internal')
+    await act(async () => { view.submit() })
+    expect(view.api.saveApiKey).toHaveBeenCalledWith('sk-internal')
+    await act(async () => { fireEvent.click(view.button('#skip-key')) })
+    expect(view.api.skip).toHaveBeenCalledOnce()
+  })
+
   it.each(['zh-CN', 'en'])('renders the %s entry and API-key step', async (language) => {
     const view = mount(language)
     expect(view.document.documentElement.lang).toBe(language)

@@ -35,6 +35,8 @@ const state = vi.hoisted(() => ({
   preference: 'zh',
   themePreference: 'system',
   hasApiKey: false,
+  accountAvailable: true,
+  accountWatch: vi.fn(),
   handlers: new Map<string, (...args: unknown[]) => unknown>(),
   listeners: new Map<string, (...args: unknown[]) => void>(),
   contents: undefined as { mainFrame: { url: string } } | undefined,
@@ -121,8 +123,8 @@ vi.mock('../src/host-process.ts', () => ({
     stop = state.stopHost
     fetch() {
       return Promise.resolve(Response.json({
-        loggedIn: false, hasApiKey: state.hasApiKey, writable: true, localePreference: state.preference,
-        themePreference: state.themePreference,
+        accountAvailable: state.accountAvailable, loggedIn: false, hasApiKey: state.hasApiKey, writable: true,
+        localePreference: state.preference, themePreference: state.themePreference,
       }))
     }
   },
@@ -133,12 +135,13 @@ vi.mock('../src/welcome-backend.ts', () => ({
     readLocalePreference: async () => state.preference,
     read: async () => {
       await state.beforeRead()
-      return { loggedIn: false, hasApiKey: state.hasApiKey, writable: true,
+      return { accountAvailable: state.accountAvailable, loggedIn: false, hasApiKey: state.hasApiKey, writable: true,
         localePreference: state.preference, themePreference: state.themePreference }
     },
     save: async () => ({ ok: true }),
     account: {
       watch: (listener: (value: AccountView) => void, _failed: () => void, expired: () => void) => {
+        state.accountWatch()
         state.accountListener = listener
         state.expiryListener = expired
         return () => {}
@@ -184,6 +187,7 @@ it.each([false, true])('starts welcome onboarding without carrying update focus 
   state.preference = 'zh'
   state.themePreference = updated ? 'dark' : 'light'
   state.hasApiKey = false
+  state.accountAvailable = true
   state.operations = undefined
   state.accountState.mockResolvedValue({ status: 'signed-out', attempt: null, links: { usageUrl: '', topUpUrl: '' } })
   if (updated) vi.stubGlobal('process', { ...process, platform: 'win32', argv: ['desktop', '--updated'] })
@@ -309,4 +313,37 @@ it.each([false, true])('starts welcome onboarding without carrying update focus 
   expect(state.showWorkspace).toHaveBeenCalledOnce()
   expect(state.focusWorkspace).toHaveBeenCalledOnce()
 
+})
+
+
+it.each([false, true])('starts without account subscriptions when account is unavailable (key=%s)', async (hasApiKey) => {
+  vi.resetModules()
+  vi.clearAllMocks()
+  state.accountAvailable = false
+  state.hasApiKey = hasApiKey
+  state.operations = undefined
+  state.preference = 'en'
+  state.themePreference = 'system'
+  state.beforeRead.mockResolvedValue(undefined)
+  state.beforeWelcome.mockResolvedValue(undefined)
+  vi.stubEnv('DSH_CLIENT_VERSION', '1.2.3')
+  vi.stubEnv('DSH_DESKTOP_DEV_PROJECT_DIR', '/development-profile')
+  vi.stubEnv('DSH_DESKTOP_NODE_BINARY', '/runtime/node')
+  vi.stubEnv('DSH_DESKTOP_PNPM_ENTRY', '/runtime/pnpm')
+  vi.stubEnv('DSH_DESKTOP_DSH_DIR', '/runtime/dsh')
+  vi.stubEnv('DSH_DESKTOP_PRIMARY_RUNTIME_DIR', '/runtime/primary-runtime')
+  vi.stubEnv('DSH_DESKTOP_HOST_INSPECT_PORT', undefined)
+  vi.stubEnv('DSH_DESKTOP_OPEN_DEVTOOLS', '0')
+  vi.stubEnv('DSH_DESKTOP_MANDATORY_UPDATE_CONFIG', undefined)
+  vi.stubEnv('DSH_DESKTOP_UPDATE_JOURNAL_DIR', undefined)
+  await import('../src/main.ts')
+  if (hasApiKey) await vi.waitFor(() => { expect(state.showWorkspace).toHaveBeenCalled() })
+  else {
+    await vi.waitFor(() => { expect(state.operations).toBeDefined() })
+    expect(state.operations!.accountAvailable).toBe(false)
+    await expect(state.operations!.startSignIn()).rejects.toThrow('account unavailable')
+    await state.operations!.skip()
+    expect(state.showWorkspace).toHaveBeenCalled()
+  }
+  expect(state.accountWatch).not.toHaveBeenCalled()
 })

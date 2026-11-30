@@ -66,7 +66,7 @@ describe.skipIf(!existsSync(preload('preload-app')))('built sandboxed Desktop pr
         if (id !== 'electron') throw new Error(`sandbox cannot load ${id}`)
         return electron
       },
-      process: { argv: ['electron', '--dsh-welcome-locale=en'], isMainFrame: true },
+      process: { argv: ['electron', '--dsh-welcome-locale=en', '--dsh-welcome-account=true'], isMainFrame: true },
       location: new URL('dsh-app://app/'),
       navigation: new EventTarget(),
       URL,

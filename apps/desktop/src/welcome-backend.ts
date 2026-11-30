@@ -2,10 +2,12 @@ import type { ProductEvent } from '@deepseek-ai/dsh-client-product-analytics/typ
 /** Native welcome operations using the shared Web authentication and RPC APIs. */
 
 import { randomUUID } from 'node:crypto'
-import { desktopAccountBackend, type DesktopAccountBackend } from './account-backend.ts'
+import { accountView, desktopAccountBackend, type DesktopAccountBackend } from './account-backend.ts'
 
 /** Metadata needed before the native entry or workspace becomes visible. */
 export interface WelcomeState {
+  /** False only when the owned Host has no account route; other failures reject. */
+  readonly accountAvailable: boolean
   readonly loggedIn: boolean
   readonly hasApiKey: boolean
   readonly writable: boolean
@@ -49,6 +51,7 @@ export function connectDesktopWelcome(
   send: (input: string, init?: RequestInit) => Promise<Response> = fetch,
 ): DesktopWelcomeBackend {
   const origin = new URL(hostUrl).origin
+  const missingAccount = Symbol('missing-account')
   const invoke = async (
     request: { namespace: string; method: string; args: Record<string, unknown> },
     signal?: AbortSignal,
@@ -60,6 +63,7 @@ export function connectDesktopWelcome(
       headers: { 'content-type': 'application/json', cookie },
       body: JSON.stringify({ type: 'client-request', rpcId, method, payload: { args: request.args } }),
     })
+    if (method === 'account/getState' && response.status === 404 && await response.text() === 'not found') return missingAccount
     if (!response.ok) throw new Error('desktop welcome: Web request failed')
     const envelope: unknown = await response.json()
     if (!record(envelope) || envelope.type !== 'server-response' || envelope.rpcId !== rpcId
@@ -121,8 +125,11 @@ export function connectDesktopWelcome(
       Object.assign(states, batch)
     }
     if (ref !== undefined && !record(states[ref])) throw new Error('desktop welcome: missing credential metadata')
+    const result = await invoke({ namespace: 'account', method: 'getState', args: {} })
+    const state = result === missingAccount ? undefined : accountView(result)
     return {
-      loggedIn: (await account.state()).status === 'credential-stored',
+      accountAvailable: state !== undefined,
+      loggedIn: state?.status === 'credential-stored',
       hasApiKey: Object.values(states).some(value => record(value) && value.configured === true),
       writable: ref !== undefined && record(states[ref]) && states[ref].writable === true,
       localePreference: localePreference(namespaces),

@@ -219,6 +219,8 @@ Dependency installation does not run the locked Electron package's separate bina
 
 ### Startup onboarding
 
+A profile without the official account service uses API-key-only onboarding: Desktop does not subscribe to account events, and Welcome omits sign-in navigation while retaining Save and continue and Set up later. Only the owned Host's exact missing `account/getState` route is treated as absence; authorization, transport, and malformed-response failures remain errors. Configured provider keys still open the workspace directly.
+
 The API-key input starts empty and uses `autocomplete="new-password"` to ask Chromium not to autofill saved login passwords.
 
 Repeated launches and `dsh://open` keep the workspace hidden until the startup credential check or a welcome action permits entry. Entering from Welcome places keyboard focus on the document without selecting a sidebar control; Tab navigation remains available.

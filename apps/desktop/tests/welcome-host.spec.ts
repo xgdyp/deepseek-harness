@@ -32,6 +32,23 @@ const url = 'http://127.0.0.1:19387/'
 const cookie = 'dsh-auth-fixture=signed'
 
 describe('desktop welcome Web operations', () => {
+  it('retains key onboarding when the owned account route is absent', async () => {
+    const host = transport()
+    const send = (input: string, init?: RequestInit) => input.endsWith('/account/getState')
+      ? Promise.resolve(new Response('not found', { status: 404 })) : host.send(input, init)
+    const backend = connectDesktopWelcome(url, cookie, send)
+    expect(await backend.read()).toMatchObject({ accountAvailable: false, loggedIn: false, hasApiKey: false })
+    expect(await backend.save('sk-internal')).toEqual({ ok: true })
+    expect(await backend.read()).toMatchObject({ accountAvailable: false, hasApiKey: true })
+  })
+
+  it.each([401, 500, 404])('does not treat an unexpected %s account failure as absence', async (status) => {
+    const host = transport()
+    const send = (input: string, init?: RequestInit) => input.endsWith('/account/getState')
+      ? Promise.resolve(new Response('unexpected', { status })) : host.send(input, init)
+    await expect(connectDesktopWelcome(url, cookie, send).read()).rejects.toThrow('Web request failed')
+  })
+
   it.each(['light', 'dark', 'system'] as const)('reads the live %s theme in the existing settings request', async (preference) => {
     const host = transport()
     host.namespaces.push({ ns: 'ui-theme', value: { preference } })
@@ -58,7 +75,7 @@ describe('desktop welcome Web operations', () => {
     expect(await backend.analyticsEnabled()).toBe(true)
     expect(await backend.save('sk-example')).toEqual({ ok: true })
     expect(host.keys.get('CUSTOM_DEEPSEEK_KEY')).toBe('sk-example')
-    expect(await backend.read()).toEqual({ loggedIn: false, hasApiKey: true, writable: true, localePreference: null, themePreference: 'system' })
+    expect(await backend.read()).toEqual({ accountAvailable: true, loggedIn: false, hasApiKey: true, writable: true, localePreference: null, themePreference: 'system' })
     for (const [input, init] of host.send.mock.calls) {
       expect(input).toMatch(/^http:\/\/127\.0\.0\.1:19387\/api\//u)
       expect(init).toMatchObject({ redirect: 'error', headers: { cookie } })

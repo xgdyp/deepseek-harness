@@ -23,6 +23,18 @@ async function withDirectory(action: (directory: string) => Promise<void>): Prom
 }
 
 describe('Desktop local packaging configuration', () => {
+  it('preserves the enterprise patch build selection in local builds and machine presets', async () => {
+    expect(localMacOSPackageEnvironment({ DSH_DESKTOP_ENTERPRISE_PATCH: '1' }))
+      .toMatchObject({ DSH_DESKTOP_ENTERPRISE_PATCH: '1' })
+    await withDirectory(async (directory) => {
+      await mkdir(join(directory, 'presets'))
+      await writeFile(join(directory, 'presets/test.env'), 'DSH_DESKTOP_AUTO_UPDATE_ENV=test\nDSH_DESKTOP_ENTERPRISE_PATCH=1\n')
+      expect(loadDesktopPackageEnvironment('win32', {
+        DSH_PACKAGING_CONFIG_DIR: directory, DSH_PACKAGING_PRESET: 'test',
+      }, directory, { unsigned: true })).toMatchObject({ DSH_DESKTOP_ENTERPRISE_PATCH: '1' })
+    })
+  })
+
   it('loads file-owned compression and defaults to fast Windows archive compression', async () => {
     expect(resolveWindowsPackageSettings({}).compressionLevel).toBe(3)
     await withDirectory(async (directory) => {
