@@ -217,6 +217,7 @@ function mount(
       seatOwners.push({ key, owner })
     }
     if (key === 'conversation.hero.workspace') { pickerOwner = owner; return null }
+    if (key === 'conversation.hero.brand.identity') return opts?.fallback ?? null
     if (key === 'conversation.hero.frame') {
       // A hoc slot with no layers renders its content unchanged.
       frameOwners.push(owner as HeroFrameOwnerProps)
@@ -436,11 +437,15 @@ function mount(
 
 describe('Hero chrome', () => {
   it('renders the English preview badge through the hero locale seat', () => {
-    const renderSlot = vi.fn<(key: string, owner: object, opts?: { fallback?: ReactNode }) => ReactNode>(() => null)
+    const renderSlot = vi.fn<(key: string, owner: object, opts?: { fallback?: ReactNode }) => ReactNode>(
+      (_key, _owner, options) => options?.fallback ?? null,
+    )
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot as never} />)
     expect(view.getByText('Into the Unknown')).toBeTruthy()
     expect(view.getByText('Preview')).toBeTruthy()
-    expect(renderSlot).toHaveBeenCalledOnce()
+    expect(renderSlot).toHaveBeenCalledTimes(2)
+    expect(renderSlot.mock.calls[1]?.[0]).toBe('conversation.hero.brand.identity')
+    expect(renderSlot.mock.calls[1]?.[1]).toEqual({ headline: undefined })
     expect(renderSlot.mock.calls[0]?.[0]).toBe('conversation.hero.brand.mark')
     // The occupant receives only the requested edge; it styles its own mark.
     expect(renderSlot.mock.calls[0]?.[1]).toEqual({ size: 34 })
@@ -448,10 +453,24 @@ describe('Hero chrome', () => {
   })
 
   it('shows an owner headline instead of the default headline and preview badge', () => {
-    const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={(() => null) as never} headline="Review demo #42" />)
+    const renderSlot = vi.fn((_key: string, _owner: object, options?: { fallback?: ReactNode }) => options?.fallback ?? null)
+    const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot as never} headline="Review demo #42" />)
+    expect(renderSlot.mock.calls[1]?.[1]).toEqual({ headline: 'Review demo #42' })
     expect(view.getByText('Review demo #42')).toBeTruthy()
     expect(view.queryByText('Into the Unknown')).toBeNull()
     expect(view.queryByText('Preview')).toBeNull()
+  })
+})
+
+describe('Hero brand identity replacement', () => {
+  it('replaces the default headline and preview without changing the title-group container', () => {
+    const renderSlot = vi.fn((key: string, _owner: object, options?: { fallback?: ReactNode }) =>
+      key === 'conversation.hero.brand.identity' ? <span>Enterprise identity</span> : options?.fallback ?? null)
+    const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot as never} />)
+    expect(view.getByText('Enterprise identity').parentElement?.className).toContain('titleGroup')
+    expect(view.queryByText('Into the Unknown')).toBeNull()
+    expect(view.queryByText('Preview')).toBeNull()
+    expect(view.container.querySelector('svg')).not.toBeNull()
   })
 })
 

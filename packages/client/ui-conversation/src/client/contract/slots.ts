@@ -294,6 +294,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
     'conversation.hero.frame': { kind: 'hoc'; scope: 'root'; owner: HeroFrameOwnerProps }
     /** Brand mark shown before the blank-session headline. */
     'conversation.hero.brand.mark': { kind: 'single'; scope: 'root'; owner: HeroBrandMarkOwnerProps }
+    /** Headline identity inside the hero title group; replacements preserve an explicit owner headline. */
+    'conversation.hero.brand.identity': { kind: 'single'; scope: 'root'; owner: HeroBrandIdentityOwnerProps }
     /** Agent-preset control staged for a New Session. */
     'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe'; owner: HeroAgentPresetOwnerProps }
     /** Compact options right-aligned in the New Session row after the workspace and preset controls; rendered only with a Session. */
@@ -384,6 +386,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
         'conversation.input.dock': { kind: 'list'; scope: 'session' }
         'conversation.hero.frame': { kind: 'hoc'; scope: 'root' }
         'conversation.hero.brand.mark': { kind: 'single'; scope: 'root' }
+        'conversation.hero.brand.identity': { kind: 'single'; scope: 'root' }
         'conversation.hero.workspace': { kind: 'single'; scope: 'root' }
         'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe' }
         'conversation.hero.options': { kind: 'list'; scope: 'session' }
@@ -722,6 +725,12 @@ export interface HeroFrameOwnerProps {
 export interface HeroBrandMarkOwnerProps {
   /** Requested square edge in pixels. */
   size: number
+}
+
+/** Headline identity rendered inside the owner's centered, wrapping title group. */
+export interface HeroBrandIdentityOwnerProps {
+  /** Explicit caller text that replacements must preserve; omission selects their default brand identity. */
+  headline?: string | undefined
 }
 
 /** Full props of the resident optional-Session Conversation shell. */

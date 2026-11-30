@@ -1,0 +1,6 @@
+# Leave the original brand implementation installed but inactive for this profile.
+- id: ui-brand-official
+  disabled: true
+- insert:
+    - id: enterprise-wanhua-brand
+      name: '@enterprise/wanhua-brand'

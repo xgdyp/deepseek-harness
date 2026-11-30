@@ -1,0 +1,5 @@
+- id: ui-brand-official
+  disabled: true
+- insert:
+    - id: enterprise-wanhua-brand
+      name: ./index.js
