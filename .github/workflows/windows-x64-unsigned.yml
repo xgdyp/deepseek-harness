@@ -4,16 +4,21 @@ name: Package Desktop · Windows x64 · GitHub hosted
 # dotenv settings described in apps/desktop/.env.windows.example:
 # DSH_DESKTOP_APP_ID, DSH_DESKTOP_AUTO_UPDATE_ENV and the selected mandatory-update
 # service origin/options. Do not include signing or upload credentials.
-# Run manually from the desired branch with its matching full build version.
+# Pushes to master or any branch containing pure use the checked-out product version.
+# Manual runs may supply a matching full build version.
 # Download the EXE from the run's Artifacts; this workflow does not publish releases.
 # Unsigned installers may trigger SmartScreen and are not eligible for auto-update.
 on:
+  push:
+    branches:
+      - master
+      - '**pure**'
   workflow_dispatch:
     inputs:
       build_version:
-        description: '完整构建版本，必须匹配所选分支的产品版本或其支持的测试版本后缀'
+        description: '留空使用所选分支的产品版本；填写时须匹配产品版本或其支持的测试版本后缀'
         type: string
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -42,15 +47,22 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Resolve build version
+        run: |
+          $version = $env:PACKAGE_BUILD_VERSION
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            $version = (Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json).version
+          }
+          if ([string]::IsNullOrWhiteSpace($version) -or $version -match '[\r\n]') {
+            throw 'Build version must be a nonempty single-line value.'
+          }
+          "PACKAGE_BUILD_VERSION=$version" >> $env:GITHUB_ENV
       - name: Write public unsigned packaging configuration
         env:
           WINDOWS_UNSIGNED_CONFIG: ${{ vars.WINDOWS_UNSIGNED_CONFIG }}
         run: |
           if ([string]::IsNullOrWhiteSpace($env:WINDOWS_UNSIGNED_CONFIG)) {
             throw 'Set repository Actions variable WINDOWS_UNSIGNED_CONFIG using apps/desktop/.env.windows.example (public app ID, deployment and mandatory-update policy settings only).'
-          }
-          if ([string]::IsNullOrWhiteSpace($env:PACKAGE_BUILD_VERSION)) {
-            throw 'An explicit build_version is required.'
           }
           [IO.File]::WriteAllText((Join-Path $env:GITHUB_WORKSPACE 'apps/desktop/.env.windows'), $env:WINDOWS_UNSIGNED_CONFIG, [Text.UTF8Encoding]::new($false))
       - name: Enable native build symlinks
