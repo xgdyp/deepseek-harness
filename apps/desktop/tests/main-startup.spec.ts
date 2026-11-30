@@ -923,6 +923,22 @@ describe('desktop main startup', () => {
     expect(harness.windows[0]!.options).toMatchObject({ webPreferences: { devTools: true } })
   })
 
+  it('opens the WanDSH workspace without credentials or a native onboarding window', async () => {
+    harness.enterpriseProduct = 'WanDSH'
+    await import('../src/main.ts')
+    await harness.preparing.promise
+    harness.prepared.resolve()
+    await harness.hostStarted.promise
+    harness.hosts[0]!.fetch.mockResolvedValue(Response.json({
+      loggedIn: false, hasApiKey: false, writable: true, localePreference: null, themePreference: 'system',
+    }))
+    harness.hosts[0]!.ready.resolve()
+    await harness.navigated.promise
+    await vi.waitFor(() => { expect(harness.windows[0]!.show).toHaveBeenCalled() })
+    expect(harness.windows).toHaveLength(1)
+    expect(harness.handlers.has(WELCOME_IPC.saveApiKey)).toBe(false)
+  })
+
   it('boots installed WanDSH with independent paths, branded menus, and its own protocol', async () => {
     harness.enterpriseProduct = 'WanDSH'
     vi.stubEnv('DSH_HOME', undefined)

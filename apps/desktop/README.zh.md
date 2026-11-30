@@ -221,7 +221,7 @@ Web 侧的对应命令是 `pnpm run dev:web` 与 `pnpm run start:web`，见[开�
 
 未加载官方账号服务的 profile 使用仅 API Key 的引导：Desktop 不订阅账号事件，Welcome 隐藏登录导航，但保留“保存并继续”和“稍后配置”。只有受控 Host 上精确匹配的 `account/getState` 路由缺失才视为服务不存在；鉴权、传输和响应格式错误仍会报错。已配置提供方密钥时仍直接打开工作区。工作区语言初始化独立于账号可用性读取语言设置。
 
-声明 `dshEnterpriseProduct: "WanDSH"` 的安装包采用 WanDSH 原生标题、菜单和欢迎图片，注册 `wandsh://open` 而非 `dsh://open`，并隐藏共享的 `dsh` 命令管理入口。Electron 浏览器数据存入 `<appData>/WanDSH`，Harness 数据默认存入 `~/.wandsh`；显式继承的 `DSH_HOME` 仍优先，可以有意共享数据，因此管理员须移除旧覆盖值以保持隔离。普通安装与未打包开发保留现有身份。修改此标记不会迁移已有测试数据。
+声明 `dshEnterpriseProduct: "WanDSH"` 的安装包即使未配置提供方密钥也会直接进入工作区，不显示原生凭据引导；管理员可在设置中配置内部模型。它保留语言和主题初始化，采用 WanDSH 原生标题和菜单，注册 `wandsh://open` 而非 `dsh://open`，并隐藏共享的 `dsh` 命令管理入口。Electron 浏览器数据存入 `<appData>/WanDSH`，Harness 数据默认存入 `~/.wandsh`；显式继承的 `DSH_HOME` 仍优先，可以有意共享数据，因此管理员须移除旧覆盖值以保持隔离。普通安装与未打包开发保留现有身份。修改此标记不会迁移已有测试数据。
 
 API Key 输入框初始为空，并通过 `autocomplete="new-password"` 请求 Chromium 不要自动填入已保存的登录密码。
 
