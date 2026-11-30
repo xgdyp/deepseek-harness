@@ -70,6 +70,7 @@ const harness = await vi.hoisted(async () => {
   let quitCompleted = deferred()
   let policyBlocked = deferred()
   let embeddedPolicy: unknown
+  let enterpriseProduct: string | undefined
   let closeWindowsOnQuit = false
   let updateState: DesktopUpdateState = { phase: 'idle' }
   let platformDisposeDeferred: ReturnType<typeof deferred> | undefined
@@ -195,6 +196,8 @@ const harness = await vi.hoisted(async () => {
     getVersion: () => '1.0.0',
     getAppPath: (): string => 'desktop-test-app',
     setAppLogsPath: vi.fn(),
+    setName: vi.fn(),
+    setPath: vi.fn(),
     getPath: vi.fn<(name: string) => string>(),
     setAboutPanelOptions: vi.fn<(options: Electron.AboutPanelOptionsOptions) => void>(),
     requestSingleInstanceLock: () => true,
@@ -276,6 +279,8 @@ const harness = await vi.hoisted(async () => {
     get hostStarted() { return hostStarted }, get navigated() { return navigated },
     get dialogShown() { return dialogShown }, get quitCompleted() { return quitCompleted },
     get policyBlocked() { return policyBlocked },
+    get enterpriseProduct() { return enterpriseProduct },
+    set enterpriseProduct(value: string | undefined) { enterpriseProduct = value },
     get embeddedPolicy() { return embeddedPolicy },
     set embeddedPolicy(value: unknown) { embeddedPolicy = value },
     nextNavigation() { navigated = deferred(); return navigated.promise },
@@ -311,6 +316,7 @@ const harness = await vi.hoisted(async () => {
       navigated = deferred(); dialogShown = deferred(); quitCompleted = deferred()
       policyBlocked = deferred()
       embeddedPolicy = undefined
+      enterpriseProduct = undefined
       fileDrag.install.mockReset()
       fileDrag.dispose.mockReset().mockResolvedValue(undefined)
       platformDisposeDeferred = undefined
@@ -362,7 +368,8 @@ vi.mock('node:fs/promises', async (importOriginal) => {
   const original = await importOriginal<typeof import('node:fs/promises')>()
   return { ...original, readFile: vi.fn((path: Parameters<typeof original.readFile>[0], encoding?: 'utf8') => {
     if (path === join('desktop-test-app', 'package.json')) {
-      return Promise.resolve(JSON.stringify({ dshDesktopAppId: 'com.deepseek.dsh', dshMandatoryUpdatePolicy: harness.embeddedPolicy }))
+      return Promise.resolve(JSON.stringify({ dshDesktopAppId: 'com.deepseek.dsh', dshMandatoryUpdatePolicy: harness.embeddedPolicy,
+        dshEnterpriseProduct: harness.enterpriseProduct }))
     }
     return encoding === undefined ? original.readFile(path) : original.readFile(path, encoding)
   }) }
@@ -914,6 +921,21 @@ describe('desktop main startup', () => {
       { role: 'toggleDevTools', label: nextLocale === 'en' ? en.toggleDevToolsMenu : zh.toggleDevToolsMenu },
     ])
     expect(harness.windows[0]!.options).toMatchObject({ webPreferences: { devTools: true } })
+  })
+
+  it('boots installed WanDSH with independent paths, branded menus, and its own protocol', async () => {
+    harness.enterpriseProduct = 'WanDSH'
+    vi.stubEnv('DSH_HOME', undefined)
+    await readyForUpdate()
+    expect(harness.app.setName).toHaveBeenCalledWith('WanDSH')
+    expect(harness.app.setPath).toHaveBeenCalledWith('userData', expect.stringContaining('WanDSH'))
+    expect(process.env.DSH_HOME).toMatch(/[\\/]\.wandsh$/u)
+    expect(harness.app.setAsDefaultProtocolClient).toHaveBeenCalledWith('wandsh')
+    expect(harness.app.setAsDefaultProtocolClient).not.toHaveBeenCalledWith('dsh')
+    expect(harness.app.setAboutPanelOptions).toHaveBeenCalledWith(expect.objectContaining({ applicationName: 'WanDSH' }))
+    const labels = applicationMenuItems().map(item => item.label ?? '').join(' ')
+    expect(labels).not.toContain('DeepSeek Harness')
+    expect(labels).not.toContain('Manage dsh')
   })
 
   it.each([

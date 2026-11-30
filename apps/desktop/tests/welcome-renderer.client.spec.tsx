@@ -5,17 +5,19 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Welcome } from '../src/client/WelcomePage.tsx'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resolveDesktopLocale } from '../src/locale.ts'
+import { enterpriseLocale } from '../src/enterprise-product.ts'
 import type { AccountView } from '@deepseek-ai/dsh-deepseek-account/types'
 import type { WelcomeSaveResult, WelcomeNotice } from '../src/welcome-api.ts'
 
 const html = readFileSync(join(import.meta.dirname, '../renderer/welcome.html'), 'utf8')
 afterEach(cleanup)
 
-function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined), accountAvailable = true) {
+function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined), accountAvailable = true, enterpriseProduct?: 'WanDSH') {
   cleanup()
   const stopAccount = vi.fn()
   const api = {
     accountAvailable,
+    ...(enterpriseProduct === undefined ? {} : { enterpriseProduct }),
     takeNotice,
     analytics: vi.fn(async (_event: string, _attributes: object) => {}),
     analyticsEnabled: async () => true,
@@ -23,7 +25,7 @@ function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotic
     startSignIn: vi.fn(async (): Promise<AccountView> => ({ links: { usageUrl: 'http://localhost/usage', topUpUrl: 'http://localhost/top_up' }, status: 'signed-out', attempt: null })),
     cancelSignIn: vi.fn(async (): Promise<AccountView> => ({ links: { usageUrl: 'http://localhost/usage', topUpUrl: 'http://localhost/top_up' }, status: 'signed-out', attempt: null })),
     copySignInLink: vi.fn(async () => undefined),
-    ...resolveDesktopLocale(language),
+    ...enterpriseLocale(resolveDesktopLocale(language), enterpriseProduct === undefined ? undefined : { name: enterpriseProduct, protocol: 'wandsh' }),
     saveApiKey: vi.fn<(value: string) => Promise<WelcomeSaveResult>>().mockResolvedValue({ ok: true }),
     skip: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   }
@@ -49,6 +51,13 @@ function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotic
 }
 
 describe('desktop welcome presentation', () => {
+  it('uses installed WanDSH copy and local enterprise artwork', () => {
+    const view = mount('en', undefined, false, 'WanDSH')
+    expect(view.document.querySelector('img')!.getAttribute('src')).toBe('assets/wandsh-brand.png')
+    expect(view.document.querySelector('img')!.alt).toBe('WanDSH')
+    expect(view.document.title).toBe('WanDSH')
+  })
+
   it.each(['zh-CN', 'en'])('opens key-only onboarding without an account subscription in %s', async (language) => {
     const view = mount(language, undefined, false)
     expect(view.api.onAccountState).not.toHaveBeenCalled()

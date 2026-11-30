@@ -98,13 +98,21 @@ export class DesktopUpdateProvider extends GenericProvider {
     private readonly readDeviceId: () => Promise<string>,
   ) {
     super(configuration, updater, runtimeOptions)
+    this.standardLatest = configuration.channel === 'latest'
   }
+
+  private readonly standardLatest: boolean
 
   protected override async httpRequest(
     url: URL,
     headers?: OutgoingHttpHeaders | null,
     cancellationToken?: UpdateCheckResult['cancellationToken'],
   ): Promise<string | null> {
+    if (this.standardLatest) {
+      // The shell's stable/nightly selection must not rename a standard enterprise feed.
+      url.pathname = url.pathname.replace(/\/(?:stable|nightly)(-mac|-linux(?:-[^/]+)?)?\.yml$/u,
+        (_match, suffix: string | undefined) => `/latest${suffix ?? ''}.yml`)
+    }
     const deviceId = await this.readDeviceId()
     const feedHeaders = buildDesktopFeedHeaders(this.readMetadata(), deviceId)
     return super.httpRequest(url, { ...headers, ...feedHeaders }, cancellationToken)

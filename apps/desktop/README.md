@@ -221,6 +221,8 @@ Dependency installation does not run the locked Electron package's separate bina
 
 A profile without the official account service uses API-key-only onboarding: Desktop does not subscribe to account events, and Welcome omits sign-in navigation while retaining Save and continue and Set up later. Only the owned Host's exact missing `account/getState` route is treated as absence; authorization, transport, and malformed-response failures remain errors. Configured provider keys still open the workspace directly. Workspace locale initialization reads language settings independently of account availability.
 
+Packaged applications declaring `dshEnterpriseProduct: "WanDSH"` use WanDSH native titles, menus and welcome artwork, register `wandsh://open` instead of `dsh://open`, and omit the shared `dsh` command-management entry. They select Electron browser data under `<appData>/WanDSH` and default Harness data to `~/.wandsh`; an explicit inherited `DSH_HOME` remains authoritative and can intentionally share data, so administrators must remove an old override to keep isolation. Ordinary installations and unpackaged development retain their existing identity. Changing this marker does not migrate prior test data.
+
 The API-key input starts empty and uses `autocomplete="new-password"` to ask Chromium not to autofill saved login passwords.
 
 Repeated launches and `dsh://open` keep the workspace hidden until the startup credential check or a welcome action permits entry. Entering from Welcome places keyboard focus on the document without selecting a sidebar control; Tab navigation remains available.

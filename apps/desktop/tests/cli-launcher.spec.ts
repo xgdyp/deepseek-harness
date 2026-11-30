@@ -1,12 +1,23 @@
 /** Installed launcher scripts preserve terminal invocation through a minimal runtime fixture. */
 
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
-import { copyFileSync, mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, mkdirSync, mkdtempSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import { rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
 import { prepareDesktopCli } from '../scripts/prepare-cli.ts'
+
+it.each(['win32', 'darwin'] as const)('prepares a private WanDSH launcher for %s', async (platform) => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'wandsh-cli-')))
+  try {
+    prepareDesktopCli(root, platform, true)
+    const source = readFileSync(join(root, 'bin', platform === 'win32' ? 'dsh.cmd' : 'dsh'), 'utf8')
+    expect(source).toContain('WanDSH')
+    expect(source).toContain('.wandsh')
+    expect(source).not.toContain('DeepSeek Harness')
+  } finally { await rm(root, { recursive: true, force: true }) }
+})
 
 function fixture() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'dsh-cli-launcher-')))

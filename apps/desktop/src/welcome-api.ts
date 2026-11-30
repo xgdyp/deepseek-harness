@@ -29,6 +29,8 @@ type WelcomeEventName = 'auth_page_view' | 'auth_page_click' | 'api_key_save_cli
 export interface WelcomeOperations {
   /** Whether the owned Host exposes official account sign-in. */
   readonly accountAvailable: boolean
+  /** Enterprise identity for native copy and artwork; absence keeps ordinary DSH branding. */
+  readonly enterpriseProduct?: 'WanDSH'
   /** @param eventName - allowed welcome event. @param attributes - approved fields without credentials. */
   analytics?<K extends WelcomeEventName>(eventName: K, attributes: ProductEventMap[K]): Promise<void>
   /** @returns the Host's current effective collection policy. */

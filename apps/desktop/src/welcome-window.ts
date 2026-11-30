@@ -61,6 +61,9 @@ let disposeActiveHandlers: (() => void) | undefined
 export async function openWelcomeWindow(locale: DesktopLocale, operations: WelcomeOperations): Promise<BrowserWindow> {
   const options = welcomeWindowOptions(process.platform, locale)
   options.webPreferences.additionalArguments.push(`--dsh-welcome-account=${operations.accountAvailable}`)
+  if (operations.enterpriseProduct !== undefined) {
+    options.webPreferences.additionalArguments.push(`--dsh-welcome-product=${operations.enterpriseProduct}`)
+  }
   const window = new BrowserWindow(options)
   disposeActiveHandlers?.()
   let active = true
