@@ -345,5 +345,10 @@ it.each([false, true])('starts without account subscriptions when account is una
     await state.operations!.skip()
     expect(state.showWorkspace).toHaveBeenCalled()
   }
+  const contents = state.contents as { mainFrame: { url: string } }
+  const bootstrap = state.handlers.get(DESKTOP_IPC.localeBootstrap)!
+  const event = { sender: contents, senderFrame: contents.mainFrame }
+  expect(await bootstrap(event)).toEqual({ languages: ['en-US'], preference: 'en' })
+  await expect(bootstrap({ ...event, senderFrame: {} })).rejects.toThrow('unowned frame')
   expect(state.accountWatch).not.toHaveBeenCalled()
 })

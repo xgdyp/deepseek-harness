@@ -219,7 +219,7 @@ Web 侧的对应命令是 `pnpm run dev:web` 与 `pnpm run start:web`，见[开�
 
 ### 启动引导
 
-未加载官方账号服务的 profile 使用仅 API Key 的引导：Desktop 不订阅账号事件，Welcome 隐藏登录导航，但保留“保存并继续”和“稍后配置”。只有受控 Host 上精确匹配的 `account/getState` 路由缺失才视为服务不存在；鉴权、传输和响应格式错误仍会报错。已配置提供方密钥时仍直接打开工作区。
+未加载官方账号服务的 profile 使用仅 API Key 的引导：Desktop 不订阅账号事件，Welcome 隐藏登录导航，但保留“保存并继续”和“稍后配置”。只有受控 Host 上精确匹配的 `account/getState` 路由缺失才视为服务不存在；鉴权、传输和响应格式错误仍会报错。已配置提供方密钥时仍直接打开工作区。工作区语言初始化独立于账号可用性读取语言设置。
 
 API Key 输入框初始为空，并通过 `autocomplete="new-password"` 请求 Chromium 不要自动填入已保存的登录密码。
 
