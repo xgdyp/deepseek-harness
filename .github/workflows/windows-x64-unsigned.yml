@@ -94,11 +94,14 @@ jobs:
         run: |
           pnpm run package:desktop:win:x64:unsigned --build-version "$env:PACKAGE_BUILD_VERSION"
           exit $LASTEXITCODE
-      - name: Upload unsigned installer
+      - name: Upload unsigned installer and update files
         uses: actions/upload-artifact@v7.0.1
         with:
           name: windows-x64-unsigned-${{ github.run_id }}-${{ github.run_attempt }}
-          path: apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*.exe
+          path: |
+            apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*.exe
+            apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/*.exe.blockmap
+            apps/desktop/.desktop-build/targets/win-x64/unsigned-artifacts/latest.yml
           include-hidden-files: true
           if-no-files-found: error
           compression-level: 0
