@@ -1,10 +1,10 @@
-/** Installed WanDSH product identity, independent of profile and environment overrides. */
+/** Installed WanWork product identity, independent of profile and environment overrides. */
 import type { DesktopLocale, DesktopMessages } from './locale.ts'
 
 /** Fixed enterprise identity selected by the packaged application's manifest. */
 export interface EnterpriseProduct {
-  readonly name: 'WanDSH'
-  readonly protocol: 'wandsh'
+  readonly name: 'WanWork'
+  readonly protocol: 'wanwork'
 }
 
 /**
@@ -18,8 +18,8 @@ export function resolveEnterpriseProduct(manifest: unknown): EnterpriseProduct |
     throw new Error('desktop product: expected an application manifest object')
   }
   if (!('dshEnterpriseProduct' in manifest)) return undefined
-  if (manifest.dshEnterpriseProduct !== 'WanDSH') throw new Error('desktop product: unsupported dshEnterpriseProduct')
-  return { name: 'WanDSH', protocol: 'wandsh' }
+  if (manifest.dshEnterpriseProduct !== 'WanWork') throw new Error('desktop product: unsupported dshEnterpriseProduct')
+  return { name: 'WanWork', protocol: 'wanwork' }
 }
 
 /**

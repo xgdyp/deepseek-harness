@@ -8,13 +8,13 @@ import { dirname, join, relative } from 'node:path'
 import { expect, it, onTestFinished } from 'vitest'
 import { prepareDesktopCli } from '../scripts/prepare-cli.ts'
 
-it.each(['win32', 'darwin'] as const)('prepares a private WanDSH launcher for %s', async (platform) => {
+it.each(['win32', 'darwin'] as const)('prepares a private WanWork launcher for %s', async (platform) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'wandsh-cli-')))
   try {
     prepareDesktopCli(root, platform, true)
     const source = readFileSync(join(root, 'bin', platform === 'win32' ? 'dsh.cmd' : 'dsh'), 'utf8')
-    expect(source).toContain('WanDSH')
-    expect(source).toContain('.wandsh')
+    expect(source).toContain('WanWork')
+    expect(source).toContain('.wanwork')
     expect(source).not.toContain('DeepSeek Harness')
   } finally { await rm(root, { recursive: true, force: true }) }
 })

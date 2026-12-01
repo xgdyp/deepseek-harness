@@ -1,5 +1,5 @@
 /** Validate the assembled application, including native Office conversion outside ASAR. */
-import { isWanDSHBuild } from './enterprise-product.mjs'
+import { isWanWorkBuild } from './enterprise-product.mjs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { desktopArtifactOutput, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
@@ -13,7 +13,7 @@ const { values } = parseArgs({ options: { unsigned: { type: 'boolean', default: 
 const target = resolveDesktopBuildTarget()
 const windows = target === 'win-x64'
 const artifacts = desktopArtifactOutput(paths, { unsigned: values.unsigned, skipNotarization: values['skip-notarization'] }).directory
-const productName = isWanDSHBuild(process.env) ? 'WanDSH' : 'DeepSeek Harness'
+const productName = isWanWorkBuild(process.env) ? 'WanWork' : 'DeepSeek Harness'
 const application = windows ? join(artifacts, 'win-unpacked')
   : join(artifacts, target === 'mac-arm64' ? 'mac-arm64' : 'mac', `${productName}.app`, 'Contents')
 const resources = join(application, windows ? 'resources' : 'Resources')

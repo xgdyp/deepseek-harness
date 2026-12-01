@@ -19,13 +19,13 @@ describe('desktop feed metadata headers', () => {
       return 'version: 0.2.3-alpha.4\nfiles:\n  - url: WanDSH.exe\n    sha512: ZmFrZQ==\n    size: 4\n'
     }) } as object as ElectronHttpExecutor
     const updater = { channel: 'stable', isAddNoCacheQuery: false } as object as AppUpdater
-    const provider = new DesktopUpdateProvider({ provider: 'generic', url: 'http://10.10.104.22:9000/wandsh/wandsh-updates', channel: 'latest' },
+    const provider = new DesktopUpdateProvider({ provider: 'generic', url: 'http://10.10.104.22:9000/wanwork-updates', channel: 'latest' },
       updater, { platform: 'win32', executor, isUseMultipleRangeRequest: false }, () => ({
         configVersion: '0', channel: 'stable', channelSource: 'default', clientVersion: '0.2.3-alpha.3',
         bundledDshVersion: '0.2.3-alpha.3', platform: 'win32', arch: 'x64',
       }), async () => 'test-device')
     await provider.getLatestVersion()
-    expect(captured[0]?.path).toBe('/wandsh/wandsh-updates/latest.yml')
+    expect(captured[0]?.path).toBe('/wanwork-updates/latest.yml')
   })
 
   it('formats all non-secret source headers for macOS and Windows', () => {

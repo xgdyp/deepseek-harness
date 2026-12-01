@@ -12,7 +12,7 @@ import type { WelcomeSaveResult, WelcomeNotice } from '../src/welcome-api.ts'
 const html = readFileSync(join(import.meta.dirname, '../renderer/welcome.html'), 'utf8')
 afterEach(cleanup)
 
-function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined), accountAvailable = true, enterpriseProduct?: 'WanDSH') {
+function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotice | undefined>>().mockResolvedValue(undefined), accountAvailable = true, enterpriseProduct?: 'WanWork') {
   cleanup()
   const stopAccount = vi.fn()
   const api = {
@@ -25,7 +25,7 @@ function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotic
     startSignIn: vi.fn(async (): Promise<AccountView> => ({ links: { usageUrl: 'http://localhost/usage', topUpUrl: 'http://localhost/top_up' }, status: 'signed-out', attempt: null })),
     cancelSignIn: vi.fn(async (): Promise<AccountView> => ({ links: { usageUrl: 'http://localhost/usage', topUpUrl: 'http://localhost/top_up' }, status: 'signed-out', attempt: null })),
     copySignInLink: vi.fn(async () => undefined),
-    ...enterpriseLocale(resolveDesktopLocale(language), enterpriseProduct === undefined ? undefined : { name: enterpriseProduct, protocol: 'wandsh' }),
+    ...enterpriseLocale(resolveDesktopLocale(language), enterpriseProduct === undefined ? undefined : { name: enterpriseProduct, protocol: 'wanwork' }),
     saveApiKey: vi.fn<(value: string) => Promise<WelcomeSaveResult>>().mockResolvedValue({ ok: true }),
     skip: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
   }
@@ -51,11 +51,11 @@ function mount(language = 'zh-CN', takeNotice = vi.fn<() => Promise<WelcomeNotic
 }
 
 describe('desktop welcome presentation', () => {
-  it('uses installed WanDSH copy and local enterprise artwork', () => {
-    const view = mount('en', undefined, false, 'WanDSH')
+  it('uses installed WanWork copy and local enterprise artwork', () => {
+    const view = mount('en', undefined, false, 'WanWork')
     expect(view.document.querySelector('img')!.getAttribute('src')).toBe('assets/wandsh-brand.png')
-    expect(view.document.querySelector('img')!.alt).toBe('WanDSH')
-    expect(view.document.title).toBe('WanDSH')
+    expect(view.document.querySelector('img')!.alt).toBe('WanWork')
+    expect(view.document.title).toBe('WanWork')
   })
 
   it.each(['zh-CN', 'en'])('opens key-only onboarding without an account subscription in %s', async (language) => {

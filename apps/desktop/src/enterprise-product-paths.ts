@@ -1,4 +1,4 @@
-/** WanDSH host-owned default data directories. */
+/** WanWork host-owned default data directories. */
 import { join } from 'node:path'
 
 /**
@@ -12,5 +12,5 @@ export function enterpriseDataPaths(home: string, appData: string, explicitDshHo
   userData: string
   dshHome: string
 } {
-  return { userData: join(appData, 'WanDSH'), dshHome: explicitDshHome ?? join(home, '.wandsh') }
+  return { userData: join(appData, 'WanWork'), dshHome: explicitDshHome ?? join(home, '.wanwork') }
 }

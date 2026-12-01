@@ -12,9 +12,9 @@ ManifestDPIAware true
 !macro customHeader
   !define /ifndef INSTALLER_STRINGS_FILE "${INSTALLER_BUILD_DIR}\strings.nsh"
   !include "${INSTALLER_STRINGS_FILE}"
-  !if "${PRODUCT_FILENAME}" == "WanDSH"
-    !define DSH_PROTOCOL_KEY "Software\Classes\wandsh"
-    !define DSH_COMMAND_OWNER_KEY "Software\WanDSH\Command"
+  !if "${PRODUCT_FILENAME}" == "WanWork"
+    !define DSH_PROTOCOL_KEY "Software\Classes\wanwork"
+    !define DSH_COMMAND_OWNER_KEY "Software\WanWork\Command"
     !define DSH_COMMAND_MUTEX "wandsh"
   !endif
   !ifdef BUILD_UNINSTALLER

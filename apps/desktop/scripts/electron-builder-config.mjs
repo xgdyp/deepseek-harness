@@ -1,4 +1,4 @@
-import { isWanDSHBuild } from './enterprise-product.mjs'
+import { isWanWorkBuild } from './enterprise-product.mjs'
 import { readInstallerLocales, renderInstallerStrings } from './installer-locales.mjs'
 import { officePackageDirectories } from '../../../scripts/libreoffice-packages.mjs'
 import { sharedTextureAddonNames, verifySharedTextureAddons } from './verify-shared-texture.mjs'
@@ -54,8 +54,8 @@ export function createElectronBuilderConfig(
   hostArch = process.arch,
   preparedRuntime = undefined,
 ) {
-  const enterprise = isWanDSHBuild(env)
-  const productName = enterprise ? 'WanDSH' : 'DeepSeek Harness'
+  const enterprise = isWanWorkBuild(env)
+  const productName = enterprise ? 'WanWork' : 'DeepSeek Harness'
   const enterpriseIcon = fileURLToPath(new URL('../resources/wandsh-icon.png', import.meta.url))
   const appId = resolveDesktopAppId(env)
   const targetPlatform = env.DSH_DESKTOP_TARGET_PLATFORM
@@ -115,17 +115,17 @@ export function createElectronBuilderConfig(
   const packaged = resolveDesktopBuildCommit(env)
   return {
     appId,
-    protocols: [{ name: productName, schemes: [enterprise ? 'wandsh' : 'dsh'] }],
+    protocols: [{ name: productName, schemes: [enterprise ? 'wanwork' : 'dsh'] }],
     extraMetadata: {
       dshDesktopAppId: appId,
-      ...(enterprise ? { name: 'wandsh', dshEnterpriseProduct: 'WanDSH' } : {}),
+      ...(enterprise ? { name: 'wanwork', dshEnterpriseProduct: 'WanWork' } : {}),
       dshDesktopUpdateChannel: update?.channel ?? resolveDesktopUpdateChannel(env),
       ...(policy === undefined ? {} : { dshMandatoryUpdatePolicy: policy }),
       ...buildVersion === productVersion ? {} : { version: buildVersion },
       ...packaged === undefined ? {} : { dshBuildCommit: packaged.commit, dshBuildDirty: packaged.dirty },
     },
     productName,
-    ...(enterprise ? { executableName: 'WanDSH' } : {}),
+    ...(enterprise ? { executableName: 'WanWork' } : {}),
     // The default copyright uses author.name; this line names the product instead.
     copyright: `Copyright © ${new Date().getFullYear()} \${productName}`,
     // Unsigned builds carry their own suffix so a shared file can never pass for a release artifact.
@@ -141,7 +141,7 @@ export function createElectronBuilderConfig(
         '-OutputDirectory', join(buildPaths.root, 'installer-ui')], {
         env: scrubWindowsSigningEnvironment(env), windowsHide: true,
       })
-      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), enterprise ? renderInstallerStrings(readInstallerLocales()).replaceAll('DeepSeek Harness', 'WanDSH')
+      await writeFile(join(buildPaths.root, 'installer-ui', 'strings.nsh'), enterprise ? renderInstallerStrings(readInstallerLocales()).replaceAll('DeepSeek Harness', 'WanWork')
         : renderInstallerStrings(readInstallerLocales()), 'utf8')
       if (windowsSigner !== undefined) {
         await windowsSigner({ path: join(buildPaths.root, 'installer-ui', 'window-frame.dll'), hash: 'sha256', isNest: false })
@@ -272,7 +272,7 @@ export function createElectronBuilderConfig(
     },
     nsis: {
       uninstallDisplayName: '${productName}',
-      ...(enterprise ? { shortcutName: 'WanDSH' } : {}),
+      ...(enterprise ? { shortcutName: 'WanWork' } : {}),
       installerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
       uninstallerSidebar: join(buildPaths.root, 'installer-ui', 'uninstaller-sidebar.bmp'),
       include: fileURLToPath(new URL('./installer.nsh', import.meta.url)),
@@ -285,7 +285,7 @@ export function createElectronBuilderConfig(
     },
     detectUpdateChannel: false,
     ...(enterprise ? { generateUpdatesFilesForAllChannels: true } : {}),
-    publish: enterprise ? [{ provider: 'generic', url: 'http://10.10.104.22:9000/wandsh/wandsh-updates', channel: 'latest' }]
+    publish: enterprise ? [{ provider: 'generic', url: 'http://10.10.104.22:9000/wanwork-updates', channel: 'latest' }]
       : update === undefined ? null : [{ provider: 'generic', url: update.publicUrl, channel: update.channel }],
   }
 }

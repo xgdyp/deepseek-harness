@@ -1,5 +1,5 @@
 /** Build one release target with matching Electron and dsh architecture. */
-import { isWanDSHBuild } from './enterprise-product.mjs'
+import { isWanWorkBuild } from './enterprise-product.mjs'
 
 import { spawn } from 'node:child_process'
 import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
@@ -333,7 +333,7 @@ async function resolveRequestedBuildVersion(
   return suggestDesktopBuildVersion({
     productVersion, target: invocation.target.name,
     // Machine presets own packaging, not upload credentials; local auto numbering uses existing artifacts.
-    environment: !isWanDSHBuild(environment) && environment.DSH_PACKAGING_PRESET === undefined ? environment : {},
+    environment: !isWanWorkBuild(environment) && environment.DSH_PACKAGING_PRESET === undefined ? environment : {},
     // Unsigned builds land beside the signed output, so numbering has to read the directory this run writes.
     artifactsRoot: desktopArtifactOutput(paths, invocation).directory,
   })
@@ -563,7 +563,7 @@ export async function packageTarget(
     await execute(['exec', 'tsx', 'scripts/smoke-packaged-runtime.ts',
       ...(invocation.unsigned ? ['--unsigned'] : []), ...(invocation.skipNotarization ? ['--skip-notarization'] : [])], targetEnv)
   }
-  if (!isWanDSHBuild(environment) && !invocation.directory && !invocation.unsigned && !invocation.skipNotarization) {
+  if (!isWanWorkBuild(environment) && !invocation.directory && !invocation.unsigned && !invocation.skipNotarization) {
     writeReleaseRecord(target, electronBuilderEnv, buildPaths.artifacts)
   }
   if (journal) recordPackagingEvent(journal, { type: 'artifacts', directory: artifactsRoot })

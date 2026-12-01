@@ -30,7 +30,7 @@ export interface WelcomeOperations {
   /** Whether the owned Host exposes official account sign-in. */
   readonly accountAvailable: boolean
   /** Enterprise identity for native copy and artwork; absence keeps ordinary DSH branding. */
-  readonly enterpriseProduct?: 'WanDSH'
+  readonly enterpriseProduct?: 'WanWork'
   /** @param eventName - allowed welcome event. @param attributes - approved fields without credentials. */
   analytics?<K extends WelcomeEventName>(eventName: K, attributes: ProductEventMap[K]): Promise<void>
   /** @returns the Host's current effective collection policy. */

@@ -1,5 +1,5 @@
 /** Resolve public release identifiers supplied by the packaging environment. */
-import { isWanDSHBuild, WANDSH_APP_ID } from './enterprise-product.mjs'
+import { isWanWorkBuild, WANWORK_APP_ID } from './enterprise-product.mjs'
 
 /** Environment variable that supplies the Electron application identifier. */
 export const DESKTOP_APP_ID_ENV = 'DSH_DESKTOP_APP_ID'
@@ -62,7 +62,7 @@ export function resolveNpmRegistry(env) {
  * @returns {string} Reverse-DNS application identifier.
  */
 export function resolveDesktopAppId(env) {
-  if (isWanDSHBuild(env)) return WANDSH_APP_ID
+  if (isWanWorkBuild(env)) return WANWORK_APP_ID
   const appId = requireEnvironmentValue(env, DESKTOP_APP_ID_ENV)
   if (!/^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/u.test(appId)) {
     throw new Error(`desktop release environment: ${DESKTOP_APP_ID_ENV} must be a reverse-DNS identifier`)

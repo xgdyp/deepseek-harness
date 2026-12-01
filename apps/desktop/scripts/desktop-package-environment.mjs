@@ -1,6 +1,6 @@
 /** Select local test defaults or platform release settings without changing the caller's environment. */
 
-import { isWanDSHBuild } from './enterprise-product.mjs'
+import { isWanWorkBuild } from './enterprise-product.mjs'
 import { accessSync, constants, statSync } from 'node:fs'
 import { dirname, isAbsolute, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -122,9 +122,9 @@ export function validateDesktopPackageEnvironment(environment, target, options =
   resolveDesktopTargetBuildPaths(environment, target.platform, target.arch)
   resolveDesktopAppId(environment)
   resolveNpmRegistry(environment)
-  const enterprise = isWanDSHBuild(environment)
+  const enterprise = isWanWorkBuild(environment)
   if (enterprise && target.platform === 'darwin' && !options.unsigned) {
-    throw new Error('WanDSH currently supports unsigned macOS builds only; signed macOS release publishing requires a separate enterprise update pipeline')
+    throw new Error('WanWork currently supports unsigned macOS builds only; signed macOS release publishing requires a separate enterprise update pipeline')
   }
   if (!enterprise && (target.platform !== 'darwin' || !options.unsigned)) resolveDesktopPolicyEnvironment(environment)
   if (target.platform === 'darwin') resolveMacOSPackageSettings(environment)

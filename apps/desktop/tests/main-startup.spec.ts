@@ -923,8 +923,8 @@ describe('desktop main startup', () => {
     expect(harness.windows[0]!.options).toMatchObject({ webPreferences: { devTools: true } })
   })
 
-  it('opens the WanDSH workspace without credentials or a native onboarding window', async () => {
-    harness.enterpriseProduct = 'WanDSH'
+  it('opens the WanWork workspace without credentials or a native onboarding window', async () => {
+    harness.enterpriseProduct = 'WanWork'
     await import('../src/main.ts')
     await harness.preparing.promise
     harness.prepared.resolve()
@@ -939,16 +939,16 @@ describe('desktop main startup', () => {
     expect(harness.handlers.has(WELCOME_IPC.saveApiKey)).toBe(false)
   })
 
-  it('boots installed WanDSH with independent paths, branded menus, and its own protocol', async () => {
-    harness.enterpriseProduct = 'WanDSH'
+  it('boots installed WanWork with independent paths, branded menus, and its own protocol', async () => {
+    harness.enterpriseProduct = 'WanWork'
     vi.stubEnv('DSH_HOME', undefined)
     await readyForUpdate()
-    expect(harness.app.setName).toHaveBeenCalledWith('WanDSH')
-    expect(harness.app.setPath).toHaveBeenCalledWith('userData', expect.stringContaining('WanDSH'))
-    expect(process.env.DSH_HOME).toMatch(/[\\/]\.wandsh$/u)
-    expect(harness.app.setAsDefaultProtocolClient).toHaveBeenCalledWith('wandsh')
+    expect(harness.app.setName).toHaveBeenCalledWith('WanWork')
+    expect(harness.app.setPath).toHaveBeenCalledWith('userData', expect.stringContaining('WanWork'))
+    expect(process.env.DSH_HOME).toMatch(/[\\/]\.wanwork$/u)
+    expect(harness.app.setAsDefaultProtocolClient).toHaveBeenCalledWith('wanwork')
     expect(harness.app.setAsDefaultProtocolClient).not.toHaveBeenCalledWith('dsh')
-    expect(harness.app.setAboutPanelOptions).toHaveBeenCalledWith(expect.objectContaining({ applicationName: 'WanDSH' }))
+    expect(harness.app.setAboutPanelOptions).toHaveBeenCalledWith(expect.objectContaining({ applicationName: 'WanWork' }))
     const labels = applicationMenuItems().map(item => item.label ?? '').join(' ')
     expect(labels).not.toContain('DeepSeek Harness')
     expect(labels).not.toContain('Manage dsh')
