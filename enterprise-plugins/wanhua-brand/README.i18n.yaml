@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write enterprise-plugins/wanhua-brand/README.md
+/wanhua-enterprise-branding-plugin:
+  en: aa55c065d734e501
+  zh: 1fe9a7e02d3c3d26
+/wanhua-enterprise-branding-plugin/host-requirements:
+  en: 77dc67eedc201a96
+  zh: de6434db3435264f
+/wanhua-enterprise-branding-plugin/build-and-install:
+  en: 405d9d5a75a91a32
+  zh: eea003ba71e5095f
+/wanhua-enterprise-branding-plugin/debug-web-from-source:
+  en: 6957ed732021d328
+  zh: 16afa27b080db1af
+/wanhua-enterprise-branding-plugin/testing-and-acceptance:
+  en: 359933ca0d83da61
+  zh: 2eff2734944816c6
+/wanhua-enterprise-branding-plugin/brand-assets:
+  en: f86b5d5d8af5beff
+  zh: ac52bf9353e383a4

@@ -12,7 +12,7 @@
     "./icon": "./assets/wanhua-mark-light.png",
     "./package.json": "./package.json"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "locale", "assets", "README.md", "web.overlay.yml"],
+  "files": ["index.js", "client.js", "cordis.patch.yml", "locale", "assets", "README.md", "README.zh.md", "web.overlay.yml"],
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },
     "client": {

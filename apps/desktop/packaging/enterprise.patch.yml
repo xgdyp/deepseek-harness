@@ -13,6 +13,11 @@
   disabled: true
 - id: llm-deepseek-account
   disabled: true
+- id: llm-deepseek
+  disabled: true
+# The WANHUA page stores its company channels in this shared adapter.
+- id: llm-pi-ai
+  disabled: false
 - id: web-search-deepseek
   disabled: true
 - id: web-deepseek-api
@@ -21,10 +26,9 @@
   disabled: true
 - id: ui-account-notifications
   disabled: true
-# Disable automatic Web credential onboarding, not the manual Models settings.
+# The packaged WANHUA page replaces the official Models settings and onboarding.
 - id: ui-settings-models
-  config:
-    credentialOnboarding: false
+  disabled: true
 # Remove phone QR login and device-pairing routes as well as their settings UI.
 - id: remote-connection
   disabled: true

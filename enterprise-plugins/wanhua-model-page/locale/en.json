@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Wanhua model configuration",
+    "description": "For DSH 0.2.3-alpha.3. Settings → Wanhua model configuration provides three company endpoint presets, secure API key entry, model discovery, editing and removal. Adding a custom provider requires risk acknowledgement and an access password. Shares existing model settings and credentials with Models without copying or migrating them. Disabling this page leaves configured models available."
+  }
+}
