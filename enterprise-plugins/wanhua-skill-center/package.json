@@ -1,0 +1,30 @@
+{
+  "name": "@wanhua/skill-center",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "BSD-3-Clause",
+  "description": "个人技能面板：浏览、筛选、创建、编辑和导入本机技能。",
+  "icon": "icon.svg",
+  "main": "lib/index.js",
+  "engines": { "dsh": "^0.2.3-alpha.3" },
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "locale", "cordis.patch.yml", "icon.svg", "README.md", "README.zh.md", "LICENSE", "NOTICE"],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test.mjs"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": {
+      "platform": "web",
+      "inject": ["@deepseek-ai/dsh-client-locale", "@deepseek-ai/dsh-client-ui-renderer", "@deepseek-ai/dsh-client-ui-layout"]
+    }
+  }
+}

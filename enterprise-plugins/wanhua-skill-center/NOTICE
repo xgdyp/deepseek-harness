@@ -1,0 +1,13 @@
+个人技能面板 / Personal skills panel 1.0.0
+
+This is an independently branded derivative of
+@linxin666/dsh-client-ui-skill-explorer 0.4.22.
+Original project: https://github.com/zhu1090093659/dsh-web
+Copyright (c) 2026, zhu1090093659. BSD-3-Clause (see LICENSE).
+
+Changes: independent package, route, panel and preference identities;
+Wanhua display metadata and original book icon; removed external heartbeat
+telemetry; normalized home-root configuration; separate editable sources,
+styles and dependency-free build; isolated functional verification.
+
+This derivative is not an endorsement by the original author.

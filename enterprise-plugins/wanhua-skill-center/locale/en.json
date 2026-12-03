@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Personal skills panel",
+    "description": "Browse local skills by source; search, filter, create, edit, duplicate as templates, import from folders or ZIP, and move deleted skills to trash. User skills follow DSH_HOME. Switches for plugin-provided skills affect this panel only. Imports copy skill instructions, not supporting assets. No external telemetry."
+  }
+}

@@ -1,0 +1,4 @@
+- insert:
+    - id: wanhua-skill-center
+      name: ./lib/index.js
+      config: {}

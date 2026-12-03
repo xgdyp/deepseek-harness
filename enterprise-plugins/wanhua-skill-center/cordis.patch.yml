@@ -1,0 +1,5 @@
+# Independent bundle: existing skill-center installations remain managed separately.
+- insert:
+    - id: wanhua-skill-center
+      name: '@wanhua/skill-center'
+      config: {}

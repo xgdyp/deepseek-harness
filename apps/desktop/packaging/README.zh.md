@@ -73,6 +73,8 @@ production 发布使用产品版本本身，不传 `--build-version`。其上传
 
 企业准备还会复制并默认启用 `@local/restart-button` 1.0.0，员工无需手动安装。其 `engines.dsh: ^0.2.3-alpha.3` 范围必须包含暂存 Web 版本。按钮出现在 Windows Desktop 标题栏菜单行右端，重新加载渲染层和 Host 连接，不重启 Electron 或 Host。普通 Web 和 macOS 不显示按钮。插件不调用公网服务，也不读取凭据；范围和兼容性见[插件 README](../../../enterprise-plugins/restart-button/README.zh.md)。
 
+企业构建还会内置并启用 `@wanhua/skill-center` 1.0.0，在侧栏管理本机技能。员工无需手动安装；兼容性、运行文件与维护方式见[企业插件说明](../../../enterprise-plugins/README.zh.md)。
+
 企业默认配置还停用 `ui-message-feedback`、`command-feedback` 和 `message-feedback`。会话右上角反馈、消息点赞/踩、反馈弹窗及 `/feedback` 命令不可用；Markdown 复制和会话日志下载保持启用。已有反馈记录保留。这些默认配置同时适用于企业安装包和使用企业 patch 启动的源码 Web。
 
 企业插件输入保存在本仓库，暂存这些插件不需要公网 registry 或 Downloads 中的参考包。修改品牌客户端源码后须执行 `node enterprise-plugins/wanhua-brand/build.mjs` 重新生成产物；匹配宿主包含首页品牌文字插槽。模型包目录包含适配发行版的运行产物和许可，替换前请阅读[打包说明](../../../enterprise-plugins/README.zh.md)。复制的所有文件都会纳入运行时完整性封存。显式提供不支持的企业选择值会使准备失败。这是普通 bundle 配置：profile/home patch 可以覆盖它，它不限制任意代码、HTTP 目的地址、模型端点或更新服务。测试覆盖暂存组合、包解析和归档 manifest 清理；签名 Windows 安装包和真实公司网关调用仍须单独验收。

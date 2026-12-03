@@ -9,6 +9,7 @@ Desktop copies plugin runtime files from this directory into the staged installe
 | `wanhua-brand` | `@enterprise/wanhua-brand` 1.0.0 | Brand Host and Client |
 | `wanhua-model-page` | `@local/wanhua-model-page` 2.2.1 | Full Models page and its bundle patch |
 | `restart-button` | `@local/restart-button` 1.0.0 | Enabled by default; reload button in the Windows Desktop caption row |
+| `wanhua-skill-center` | `@wanhua/skill-center` 1.0.0 | Enabled by default; local skill management in the sidebar |
 
 The model page comes from `万华模型配置-2.2.1-DSH-0.2.3-alpha.3-分发包.zip` in the “适配插件至指定新版” session. Its directory retains runtime artifacts, documentation and MIT licenses, without development sources, build tools or verification scripts. This enterprise composition variant loads only the page itself; it does not include the legacy model provider. Enterprise packaging disables the official Models page and DeepSeek channels and loads the full WANHUA page by default.
 
@@ -18,9 +19,11 @@ When replacing the model page, copy the manifest-listed runtime files and licens
 
 The [Restart button](restart-button/README.md) keeps `engines.dsh: ^0.2.3-alpha.3`; preparation requires the staged Web version to satisfy that range. It reloads only the renderer and reconnects to the Host, without restarting Electron or the Host. It calls no public service and reads no credentials. Ordinary Web and macOS show no button. Windows placement and interaction still require acceptance on a real Windows Desktop page.
 
+The [Personal skills panel](wanhua-skill-center/README.md) comes from `万华技能中心-1.0.0.zip` and retains its BSD-3-Clause license and upstream notice. Its `engines.dsh: ^0.2.3-alpha.3` range must include the staged Web version. The repository retains source, build and test files; its manifest stages only runtime artifacts, locales, the bundle patch, icon, README and licenses. It manages local skills without embedding a remote catalog or installing any skill by default. Rebuild with `node enterprise-plugins/wanhua-skill-center/build.mjs` and verify with `node --test enterprise-plugins/wanhua-skill-center/test.mjs` after source edits.
+
 ## Source Web testing
 
-Direct Web launches skip Desktop runtime preparation. The enterprise defaults patch disables official entries but does not insert the WANHUA page, brand, or Restart plugin. From the repository root, load all three local overlays to test their composition:
+Direct Web launches skip Desktop runtime preparation. The enterprise defaults patch disables official entries but does not insert the WANHUA page, brand, Restart plugin, or Personal skills panel. From the repository root, load all four local overlays to test their composition:
 
 ```bash
 export DSH_HOME="$PWD/.enterprise-web-test-home"
@@ -31,8 +34,9 @@ pnpm dsh \
   --patch "$PWD/enterprise-plugins/wanhua-brand/web.overlay.yml" \
   --patch "$PWD/enterprise-plugins/wanhua-model-page/web.overlay.yml" \
   --patch "$PWD/enterprise-plugins/restart-button/web.overlay.yml" \
+  --patch "$PWD/enterprise-plugins/wanhua-skill-center/web.overlay.yml" \
   --port 3081 \
   --no-open
 ```
 
-Open `http://localhost:3081` and check **Settings → Wanhua model configuration**. The local overlays use relative `./index.js` entries so the source test does not need installed `@local` packages. To inspect configuration without starting a server, replace `--port 3081 --no-open` with `--dump-config` and check for `wanhua-model-page`, `enterprise-wanhua-brand`, and `restart-button`. Ordinary Web loads the Restart plugin without displaying its button because it has no Windows Desktop caption row. This UI test does not run the Desktop packaging transformations or qualify an EXE.
+Open `http://localhost:3081` and check **Settings → Wanhua model configuration** and the **Personal skills panel** sidebar entry. The local overlays use relative entry paths so the source test does not need installed enterprise packages. To inspect configuration without starting a server, replace `--port 3081 --no-open` with `--dump-config` and check for `wanhua-model-page`, `enterprise-wanhua-brand`, `restart-button`, and `wanhua-skill-center`. Ordinary Web loads the Restart plugin without displaying its button because it has no Windows Desktop caption row. This UI test does not run the Desktop packaging transformations or qualify an EXE.

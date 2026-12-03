@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write enterprise-plugins/wanhua-skill-center/README.md
+/personal-skills-panel:
+  en: 7c77cf1d535fcc25
+  zh: 23b269835cb46a4a
+/personal-skills-panel/installation:
+  en: 65cd777463cd385a
+  zh: 44b60c55d385edb3
+/personal-skills-panel/features:
+  en: 66c3660414ecadc1
+  zh: 73f59f16c1653d96
+/personal-skills-panel/skill-locations-and-limitations:
+  en: 9e908fd0c2e0accf
+  zh: 0880d9de51f9012e
+/personal-skills-panel/source-and-build:
+  en: cf8190db68fc4a82
+  zh: 7f3538d81863f3ae
+/personal-skills-panel/source-and-license:
+  en: cea00b234001d75d
+  zh: 1f2931c31f045403

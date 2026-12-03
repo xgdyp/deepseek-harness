@@ -33,6 +33,7 @@ export function prepareEnterprisePatch(runtimeRoot: string, selection: string | 
     ['wanhua-brand', '@enterprise/wanhua-brand'],
     ['wanhua-model-page', '@local/wanhua-model-page'],
     ['restart-button', '@local/restart-button'],
+    ['wanhua-skill-center', '@wanhua/skill-center'],
   ]) {
     const source = new URL(`../../../enterprise-plugins/${directory}/`, import.meta.url)
     const local = JSON.parse(readFileSync(new URL('package.json', source), 'utf8')) as {

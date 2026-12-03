@@ -27,6 +27,7 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     expect(existsSync(join(root, 'node_modules/@enterprise/wanhua-brand'))).toBe(false)
     expect(existsSync(join(root, 'node_modules/@local/wanhua-model-page'))).toBe(false)
     expect(existsSync(join(root, 'node_modules/@local/restart-button'))).toBe(false)
+    expect(existsSync(join(root, 'node_modules/@wanhua/skill-center'))).toBe(false)
     expect(existsSync(join(root, 'node_modules/@local/wanhua-model-provider'))).toBe(false)
     expect(() => { prepareEnterprisePatch(root, '0') }).toThrow('must be 1')
     prepareEnterprisePatch(root, '1')
@@ -38,13 +39,21 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     expect(manifest.dependencies['@enterprise/wanhua-brand']).toBe('1.0.0')
     expect(manifest.dependencies['@local/wanhua-model-page']).toBe('2.2.1')
     expect(manifest.dependencies['@local/restart-button']).toBe('1.0.0')
+    expect(manifest.dependencies['@wanhua/skill-center']).toBe('1.0.0')
     expect(manifest.dependencies).not.toHaveProperty('@local/wanhua-model-provider')
     const pageRoot = join(root, 'node_modules/@local/wanhua-model-page')
     const restartRoot = join(root, 'node_modules/@local/restart-button')
+    const skillCenterRoot = join(root, 'node_modules/@wanhua/skill-center')
     const providerRoot = join(root, 'node_modules/@local/wanhua-model-provider')
     const bundleRequire = createRequire(join(bundle, 'package.json'))
     expect(bundleRequire.resolve('@local/wanhua-model-page')).toBe(realpathSync(join(pageRoot, 'index.js')))
     expect(bundleRequire.resolve('@local/restart-button')).toBe(realpathSync(join(restartRoot, 'index.js')))
+    expect(bundleRequire.resolve('@wanhua/skill-center')).toBe(realpathSync(join(skillCenterRoot, 'lib/index.js')))
+    expect(bundleRequire.resolve('@wanhua/skill-center/client')).toBe(realpathSync(join(skillCenterRoot, 'lib/client.js')))
+    expect(JSON.parse(readFileSync(join(skillCenterRoot, 'locale/zh.json'), 'utf8'))).toMatchObject({ meta: { title: '个人技能面板' } })
+    expect(JSON.parse(readFileSync(join(skillCenterRoot, 'locale/en.json'), 'utf8'))).toMatchObject({ meta: { title: 'Personal skills panel' } })
+    for (const file of ['LICENSE', 'NOTICE', 'icon.svg']) expect(existsSync(join(skillCenterRoot, file))).toBe(true)
+    for (const file of ['src', 'build.mjs', 'test.mjs', 'VALIDATION.md']) expect(existsSync(join(skillCenterRoot, file))).toBe(false)
     expect(readFileSync(join(restartRoot, 'locale/zh.json'), 'utf8')).toContain('重启')
     expect(existsSync(join(restartRoot, 'docs/preview.svg'))).toBe(true)
     expect(existsSync(join(pageRoot, 'source'))).toBe(false)
@@ -61,10 +70,12 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     expect(resolution.entries.find(entry => entry.name === '@enterprise/wanhua-brand')?.packageDir).toBe(realpathSync(brandRoot))
     expect(resolution.entries.find(entry => entry.name === '@local/wanhua-model-page')?.packageDir).toBe(realpathSync(pageRoot))
     expect(resolution.entries.find(entry => entry.name === '@local/restart-button')?.packageDir).toBe(realpathSync(restartRoot))
+    expect(resolution.entries.find(entry => entry.name === '@wanhua/skill-center')?.packageDir).toBe(realpathSync(skillCenterRoot))
     expect(resolution.entries.some(entry => entry.name === '@local/wanhua-model-provider')).toBe(false)
     expect(inventoryDesktopRuntime(root).some(file => file.path === 'node_modules/@enterprise/wanhua-brand/client.js')).toBe(true)
     expect(inventoryDesktopRuntime(root).some(file => file.path === 'node_modules/@local/wanhua-model-page/client.js')).toBe(true)
     expect(inventoryDesktopRuntime(root).some(file => file.path === 'node_modules/@local/restart-button/client.js')).toBe(true)
+    expect(inventoryDesktopRuntime(root).some(file => file.path === 'node_modules/@wanhua/skill-center/lib/client.js')).toBe(true)
     expect(inventoryDesktopRuntime(root).some(file => file.path.startsWith('node_modules/@local/wanhua-model-provider/'))).toBe(false)
     expect(manifest.dsh.bundle.patch.filter((path: string) => path === './enterprise.patch.yml')).toHaveLength(1)
     const base = parseEntryYaml(readFileSync(new URL('../../../packages/bundle/base/cordis.patch.yml', import.meta.url), 'utf8')) as PatchOptions[]
@@ -86,6 +97,9 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     expect(rows.filter(row => row.id === 'restart-button')).toEqual([
       { id: 'restart-button', name: '@local/restart-button' },
     ])
+    expect(rows.filter(row => row.id === 'wanhua-skill-center')).toEqual([
+      { id: 'wanhua-skill-center', name: '@wanhua/skill-center', config: {} },
+    ])
     expect(rows.some(row => row.id === 'wanhua-models')).toBe(false)
     expect(rows.some(row => row.name?.startsWith('@local/wanhua-model-provider'))).toBe(false)
     expect(rows.find(row => row.id === 'web')?.config).toEqual({ fetchProvider: 'http' })
@@ -105,8 +119,12 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     expect(overridden.find(row => row.id === 'deepseek-account')?.disabled).toBe(false)
     writeDesktopRuntime(root, fixture.release, fixture.sharedPackages.map(entry => entry.name))
     await verifyDesktopRuntime(root, fixture.release.version)
-    writeFileSync(join(brandRoot, 'client.js'), '// tampered brand client\n')
-    await expect(verifyDesktopRuntime(root, fixture.release.version)).rejects.toThrow('integrity')
+    for (const path of [join(brandRoot, 'client.js'), join(skillCenterRoot, 'lib/client.js')]) {
+      const original = readFileSync(path)
+      writeFileSync(path, '// tampered enterprise client\n')
+      await expect(verifyDesktopRuntime(root, fixture.release.version)).rejects.toThrow('integrity')
+      writeFileSync(path, original)
+    }
   } finally { rmSync(root, { recursive: true, force: true }) }
 })
 
