@@ -4,9 +4,15 @@ Answer for the running installation, not an unrelated checkout in the current wo
 
 ## Identify the installation
 
-These runtime facts are not necessarily in model context. Print only the needed variables: in bash, `printf '%s\n' "$DSH_PROFILE" "$DSH_INSTALL_DIR" "$DSH_NODE_EXECUTABLE"`; in PowerShell, `$env:DSH_PROFILE; $env:DSH_INSTALL_DIR; $env:DSH_NODE_EXECUTABLE`. Keep the loaded skill's reported Base directory. `DSH_PROFILE=desktop` identifies the Desktop profile, including development launches; `web` can run from npm or source. Profile and distribution are not one-to-one: verify ASAR or checkout markers below. `DSH_PROFILE_DIR` holds the user's profile and added plugins, not the DSH installation root. Standard and Creator are agent modes, not installation layouts.
+Runtime facts may be absent from model context. Print only the needed variables: bash `printf '%s\n' "$DSH_HOME" "$DSH_PROFILE" "$DSH_PROFILE_DIR" "$DSH_INSTALL_DIR" "$DSH_NODE_EXECUTABLE"`; PowerShell `$env:DSH_HOME; $env:DSH_PROFILE; $env:DSH_PROFILE_DIR; $env:DSH_INSTALL_DIR; $env:DSH_NODE_EXECUTABLE`. Keep the skill's reported Base directory. `DSH_PROFILE=desktop` includes development; `web` can run from npm or source. Verify ASAR or checkout markers below: profiles do not identify distributions. Standard and Creator are agent modes.
 
 When `cordis_inspect` is available, its Host `Runtime` provider's `getVersion` returns the running DSH version. Verify that `DSH_INSTALL_DIR/package.json` names `@deepseek-ai/dsh`; its `version` identifies the running CLI package. Copies of `@deepseek-ai/dsh` under the profile's `node_modules` may be stale and do not identify the running version. Resolve symlinks before comparing directories. Missing variables alone do not establish that there is no profile or no source. Use the loaded skill's location or an inspected package directory to verify a candidate; if none is verifiable, report what remains unlocated. Do not change the profile to obtain tools.
+
+## User data and profile directories
+
+Before accessing user configuration, credentials, skills, sessions, or plugin state, confirm the running application's home. Use nonblank `DSH_HOME` for user data, `DSH_PROFILE_DIR` for the active profile and added bundles, `DSH_INSTALL_DIR` for shipped code/docs, and the skill's Base directory for resources. Explicit provider paths take precedence for their files.
+
+Do not derive home from the product name or assume `~/.dsh`, `~/.wandsh`, or `~/.wanwork`. For absent or blank `DSH_HOME`, verify the launcher: the generic CLI defaults to `~/.dsh`; branded launchers may differ. Do not search other installations' homes as a fallback. Project `.dsh/skills` and the shared agents root (`DSH_AGENTS_HOME`, otherwise `~/.agents`) are independent.
 
 ## Source checkout
 
