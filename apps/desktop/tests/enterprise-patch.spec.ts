@@ -63,11 +63,14 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     const patches: PatchOptions[] = manifest.dsh.bundle.patch.flatMap((path: string) => parseEntryYaml(readFileSync(join(bundle, path), 'utf8')) as PatchOptions[])
     const rows = applyEntryPatches([], [...base, ...patches]).data
     for (const id of ['session-log-deepseek', 'plugin-package-inventory-deepseek', 'session-telemetry-otel',
+      'ui-message-feedback', 'command-feedback', 'message-feedback',
       'product-analytics', 'desktop-product-telemetry', 'deepseek-account', 'llm-deepseek-account', 'llm-deepseek',
       'web-search-deepseek', 'web-deepseek-api', 'ui-settings-account', 'ui-account-notifications', 'remote-connection']) {
       expect(rows.find(row => row.id === id)?.disabled, id).toBe(true)
     }
     expect(rows.find(row => row.id === 'ui-settings-models')?.disabled).toBe(true)
+    expect(rows.find(row => row.id === 'session-log-download')?.name).toBe('@deepseek-ai/dsh-session-log-export')
+    expect(rows.find(row => row.id === 'session-log-download')?.disabled).not.toBe(true)
     expect(rows.find(row => row.id === 'llm-pi-ai')?.disabled).toBe(false)
     expect(rows.filter(row => row.id === 'wanhua-model-page')).toEqual([
       { id: 'wanhua-model-page', name: '@local/wanhua-model-page', config: {} },

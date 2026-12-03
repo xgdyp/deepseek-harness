@@ -9,6 +9,13 @@
   disabled: true
 - id: desktop-product-telemetry
   disabled: true
+# Remove feedback entry points and their Host recording services together.
+- id: ui-message-feedback
+  disabled: true
+- id: command-feedback
+  disabled: true
+- id: message-feedback
+  disabled: true
 - id: deepseek-account
   disabled: true
 - id: llm-deepseek-account
