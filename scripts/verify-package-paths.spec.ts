@@ -71,3 +71,33 @@ describe('historical package references', () => {
       .toEqual([{ file, line: 3, ref: removedReference }])
   })
 })
+
+describe('URL and current repository package references', () => {
+  it.each([
+    'https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-alpha.2/',
+    'https://github.com/deepseek-ai/deepseek-harness/blob/master/',
+    'https://example.org/another-repository/',
+    'http://example.org/another-repository/',
+    'HTTPS://example.org/another-repository/',
+    'HtTp://example.org/another-repository/',
+    'https://example.org/?path=',
+    'https://example.org/#',
+  ])('does not resolve URL paths against the current checkout: %s', (prefix) => {
+    const file = 'docs/current.md'
+    expect(scan(file, `[Historical source](${prefix}${removedReference})`)).toEqual([])
+    expect(scan(file, `[Current source](${prefix}${currentReference})`)).toEqual([])
+  })
+
+  it.each(['guide.md', 'guide.zh.md'])('checks local references beside historical URLs in %s', (name) => {
+    const file = `docs/upgrade-guide/v0.2.1-alpha.1/python-ptc-sandbox/${name}`
+    const url = `https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.1-alpha.2/${removedReference}`
+    expect(scan(file, [
+      `[${removedReference}](${url})`,
+      `[Historical source](${url})\`${removedReference}\``,
+      `\`${currentReference}\` [Historical source](${url})`,
+    ].join('\n'))).toEqual([
+      { file, line: 1, ref: removedReference },
+      { file, line: 2, ref: removedReference },
+    ])
+  })
+})

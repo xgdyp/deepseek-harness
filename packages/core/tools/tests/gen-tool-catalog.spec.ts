@@ -2,7 +2,10 @@
  * Guarantee tests for the tool-schema catalog generator (`scripts/gen-tool-catalog.ts`).
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { describe, expect, it, vi, type TestContext } from 'vitest'
 import ScheduleService from '@deepseek-ai/dsh-schedule'
 import {
   assertManifestComplete,
@@ -121,6 +124,26 @@ describe('gen-tool-catalog collectToolCatalog', () => {
 })
 
 describe('gen-tool-catalog assertManifestComplete', () => {
+  function fixture(test: TestContext): string {
+    const root = mkdtempSync(join(tmpdir(), 'tool-catalog-manifest-'))
+    test.onTestFinished(() => {
+      expect(dirname(resolve(root))).toBe(resolve(tmpdir()))
+      rmSync(root, { recursive: true, force: true })
+    })
+    return root
+  }
+
+  function packageManifest(root: string, group: string, name: string): void {
+    const directory = join(root, 'packages', group, name)
+    mkdirSync(directory, { recursive: true })
+    writeFileSync(join(directory, 'package.json'), '{}\n')
+  }
+
+  const listed: ToolPackage[] = [{
+    pkg: '@deepseek-ai/dsh-tool-demo', dir: 'tool-demo', source: 'packages/demo/tool-demo/src/index.ts',
+    requires: [], writes: [], mount: () => Promise.resolve(),
+  }]
+
   it('passes when the manifest lists every on-disk tool package (the default)', () => {
     expect(() => { assertManifestComplete() }).not.toThrow()
   })
@@ -130,6 +153,33 @@ describe('gen-tool-catalog assertManifestComplete', () => {
     // is unlisted, so the guard must fire and name them.
     expect(() => { assertManifestComplete([]) }).toThrow(/not in the boot manifest/)
     expect(() => { assertManifestComplete([]) }).toThrow(/tool-bash/)
+  })
+
+  it('ignores deleted-package build residue, test support, and the native registry', (test) => {
+    const root = fixture(test)
+    packageManifest(root, 'demo', 'tool-demo')
+    packageManifest(root, 'test-support', 'tool-fixture')
+    packageManifest(root, 'core', 'tool-registry-native')
+    const residue = join(root, 'packages', 'document', 'tool-office', 'lib')
+    mkdirSync(residue, { recursive: true })
+    writeFileSync(join(residue, 'index.js'), 'export {}\n')
+    expect(() => { assertManifestComplete(listed, root) }).not.toThrow()
+  })
+
+  it('rejects an unlisted package with a manifest beside deleted-package residue', (test) => {
+    const root = fixture(test)
+    packageManifest(root, 'demo', 'tool-demo')
+    packageManifest(root, 'demo', 'tool-missing')
+    mkdirSync(join(root, 'packages', 'demo', 'tool-deleted', 'lib'), { recursive: true })
+    expect(() => { assertManifestComplete(listed, root) }).toThrow(/not in the boot manifest: tool-missing/)
+  })
+
+  it('rejects a scan containing only build residue and excluded packages', (test) => {
+    const root = fixture(test)
+    packageManifest(root, 'test-support', 'tool-fixture')
+    packageManifest(root, 'core', 'tool-registry-native')
+    mkdirSync(join(root, 'packages', 'demo', 'tool-deleted', 'lib'), { recursive: true })
+    expect(() => { assertManifestComplete([], root) }).toThrow(/no shipped tool package manifests found/)
   })
 })
 

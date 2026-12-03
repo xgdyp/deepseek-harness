@@ -816,7 +816,8 @@ export type ToolCatalog = CatalogPackage[]
 
 /**
  * Assert the boot manifest covers every shipped tool package on disk (a
- * `tool-*` leaf under `packages/`, excluding test support).
+ * `tool-*` leaf with `package.json` under `packages/`, excluding test support).
+ * Build residue without a manifest is not a package; an empty scan is an error.
  * Booting has no source declaration to enumerate, so this glob restores the
  * "a new tool cannot be silently undocumented" guarantee: an unlisted package
  * fails the generator (and the freshness gate) until it is added to
@@ -826,10 +827,14 @@ export type ToolCatalog = CatalogPackage[]
  */
 export function assertManifestComplete(packages: ToolPackage[] = TOOL_PACKAGES, scanRoot: string = root): void {
   // Native execution owns no tool definitions; PTC contributes run_code.
-  const onDisk = globSync('packages/*/tool-*', { cwd: scanRoot })
+  const onDisk = globSync('packages/*/tool-*/package.json', { cwd: scanRoot })
+    .map(path => dirname(path.replaceAll('\\', '/')))
     .filter(path => basename(dirname(path)) !== 'test-support')
     .map(p => basename(p))
     .filter(dir => dir !== 'tool-registry-native').sort()
+  if (onDisk.length === 0) {
+    throw new Error('gen-tool-catalog: no shipped tool package manifests found under packages/*/tool-*/package.json')
+  }
   const listed = new Set(packages.map(p => p.dir))
   const missing = onDisk.filter(dir => !listed.has(dir))
   if (missing.length > 0) {
