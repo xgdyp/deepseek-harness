@@ -26,6 +26,7 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     expect(readFileSync(join(bundle, 'package.json'), 'utf8')).toBe(original)
     expect(existsSync(join(root, 'node_modules/@enterprise/wanhua-brand'))).toBe(false)
     expect(existsSync(join(root, 'node_modules/@local/wanhua-model-page'))).toBe(false)
+    expect(existsSync(join(root, 'node_modules/@local/restart-button'))).toBe(false)
     expect(existsSync(join(root, 'node_modules/@local/wanhua-model-provider'))).toBe(false)
     expect(() => { prepareEnterprisePatch(root, '0') }).toThrow('must be 1')
     prepareEnterprisePatch(root, '1')
@@ -36,11 +37,16 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     const manifest = JSON.parse(readFileSync(join(bundle, 'package.json'), 'utf8')) as { dsh: { bundle: { patch: string[] } }; dependencies: Record<string, string> }
     expect(manifest.dependencies['@enterprise/wanhua-brand']).toBe('1.0.0')
     expect(manifest.dependencies['@local/wanhua-model-page']).toBe('2.2.1')
+    expect(manifest.dependencies['@local/restart-button']).toBe('1.0.0')
     expect(manifest.dependencies).not.toHaveProperty('@local/wanhua-model-provider')
     const pageRoot = join(root, 'node_modules/@local/wanhua-model-page')
+    const restartRoot = join(root, 'node_modules/@local/restart-button')
     const providerRoot = join(root, 'node_modules/@local/wanhua-model-provider')
     const bundleRequire = createRequire(join(bundle, 'package.json'))
     expect(bundleRequire.resolve('@local/wanhua-model-page')).toBe(realpathSync(join(pageRoot, 'index.js')))
+    expect(bundleRequire.resolve('@local/restart-button')).toBe(realpathSync(join(restartRoot, 'index.js')))
+    expect(readFileSync(join(restartRoot, 'locale/zh.json'), 'utf8')).toContain('重启')
+    expect(existsSync(join(restartRoot, 'docs/preview.svg'))).toBe(true)
     expect(existsSync(join(pageRoot, 'source'))).toBe(false)
     expect(existsSync(providerRoot)).toBe(false)
     const brandRoot = join(root, 'node_modules/@enterprise/wanhua-brand')
@@ -54,9 +60,11 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     const resolution = await createRuntimeResolution({ installAnchor: anchor, home: join(root, 'home') })
     expect(resolution.entries.find(entry => entry.name === '@enterprise/wanhua-brand')?.packageDir).toBe(realpathSync(brandRoot))
     expect(resolution.entries.find(entry => entry.name === '@local/wanhua-model-page')?.packageDir).toBe(realpathSync(pageRoot))
+    expect(resolution.entries.find(entry => entry.name === '@local/restart-button')?.packageDir).toBe(realpathSync(restartRoot))
     expect(resolution.entries.some(entry => entry.name === '@local/wanhua-model-provider')).toBe(false)
     expect(inventoryDesktopRuntime(root).some(file => file.path === 'node_modules/@enterprise/wanhua-brand/client.js')).toBe(true)
     expect(inventoryDesktopRuntime(root).some(file => file.path === 'node_modules/@local/wanhua-model-page/client.js')).toBe(true)
+    expect(inventoryDesktopRuntime(root).some(file => file.path === 'node_modules/@local/restart-button/client.js')).toBe(true)
     expect(inventoryDesktopRuntime(root).some(file => file.path.startsWith('node_modules/@local/wanhua-model-provider/'))).toBe(false)
     expect(manifest.dsh.bundle.patch.filter((path: string) => path === './enterprise.patch.yml')).toHaveLength(1)
     const base = parseEntryYaml(readFileSync(new URL('../../../packages/bundle/base/cordis.patch.yml', import.meta.url), 'utf8')) as PatchOptions[]
@@ -74,6 +82,9 @@ it('composes enterprise defaults with all shipped presets and preserves HTTP fet
     expect(rows.find(row => row.id === 'llm-pi-ai')?.disabled).toBe(false)
     expect(rows.filter(row => row.id === 'wanhua-model-page')).toEqual([
       { id: 'wanhua-model-page', name: '@local/wanhua-model-page', config: {} },
+    ])
+    expect(rows.filter(row => row.id === 'restart-button')).toEqual([
+      { id: 'restart-button', name: '@local/restart-button' },
     ])
     expect(rows.some(row => row.id === 'wanhua-models')).toBe(false)
     expect(rows.some(row => row.name?.startsWith('@local/wanhua-model-provider'))).toBe(false)

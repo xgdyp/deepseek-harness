@@ -71,6 +71,8 @@ production 发布使用产品版本本身，不传 `--build-version`。其上传
 
 需要企业默认配置时，在构建环境或机器 preset 中设置仅构建时使用的 `DSH_DESKTOP_ENTERPRISE_PATCH=1`。运行时准备会在完整性封存前将 [enterprise.patch.yml](enterprise.patch.yml) 追加到暂存 Web bundle，普通构建不变。它禁用列出的遥测、官方账号、DeepSeek API-key 和账号模型渠道、官方模型设置及引导、手机二维码登录/设备配对。它保留 HTTP 抓取，并从暂存的标准、PTC 和 Creator 预设生成仅抓取的覆盖配置，无需维护预设源码副本。准备阶段将仓库本地 `enterprise-plugins/wanhua-brand` 和 `wanhua-model-page`（2.2.1）包的运行文件复制到暂存运行时，并声明为 Web bundle 依赖。它禁用 `ui-brand-official`，启用万华品牌和完整模型设置页；来自原分发包的企业组合变体仅加载页面本身。共享 `llm-pi-ai` 适配器保持启用，支持三个 `wh-*` 预设及自定义渠道。`wanhua-models` 命名空间中的历史 `wanhua-*` 路由不可用且不自动迁移；需在万华页面重新配置模型，并切换受影响的会话和默认配置。已有设置和凭据保留。不内置密钥或默认模型选择。模型包必须精确声明暂存 Web 版本，否则准备失败。
 
+企业准备还会复制并默认启用 `@local/restart-button` 1.0.0，员工无需手动安装。其 `engines.dsh: ^0.2.3-alpha.3` 范围必须包含暂存 Web 版本。按钮出现在 Windows Desktop 标题栏菜单行右端，重新加载渲染层和 Host 连接，不重启 Electron 或 Host。普通 Web 和 macOS 不显示按钮。插件不调用公网服务，也不读取凭据；范围和兼容性见[插件 README](../../../enterprise-plugins/restart-button/README.zh.md)。
+
 企业默认配置还停用 `ui-message-feedback`、`command-feedback` 和 `message-feedback`。会话右上角反馈、消息点赞/踩、反馈弹窗及 `/feedback` 命令不可用；Markdown 复制和会话日志下载保持启用。已有反馈记录保留。这些默认配置同时适用于企业安装包和使用企业 patch 启动的源码 Web。
 
 企业插件输入保存在本仓库，暂存这些插件不需要公网 registry 或 Downloads 中的参考包。修改品牌客户端源码后须执行 `node enterprise-plugins/wanhua-brand/build.mjs` 重新生成产物；匹配宿主包含首页品牌文字插槽。模型包目录包含适配发行版的运行产物和许可，替换前请阅读[打包说明](../../../enterprise-plugins/README.zh.md)。复制的所有文件都会纳入运行时完整性封存。显式提供不支持的企业选择值会使准备失败。这是普通 bundle 配置：profile/home patch 可以覆盖它，它不限制任意代码、HTTP 目的地址、模型端点或更新服务。测试覆盖暂存组合、包解析和归档 manifest 清理；签名 Windows 安装包和真实公司网关调用仍须单独验收。

@@ -3,8 +3,8 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write enterprise-plugins/README.md
 /enterprise-built-in-plugins:
-  en: d2828967044cab70
-  zh: 32777f905d6d5665
+  en: 23059101b07206f9
+  zh: 08acd218320b95b6
 /enterprise-built-in-plugins/source-web-testing:
-  en: a3472acd4b950554
-  zh: 77653fa6157aaeff
+  en: a696db1d88c17497
+  zh: c613e9bb3ce2e4c3

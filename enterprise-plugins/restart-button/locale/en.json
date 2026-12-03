@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Restart button",
+    "description": "Adds a Restart button to the title-bar caption, right of the Desktop Application and Edit menus. Clicking it reloads the whole application interface: boot graph, every Web plugin bundle and the Host connection are taken up again. Tasks running on the Host are unaffected. Disabling the plugin removes the button.",
+    "detail": "docs/DETAIL.md"
+  }
+}

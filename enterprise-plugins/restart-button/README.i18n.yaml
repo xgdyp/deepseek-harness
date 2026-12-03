@@ -1,0 +1,31 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write enterprise-plugins/restart-button/README.md
+/:
+  en: f9e1fb48a3fe7e21
+  zh: a879757f6ff40db2
+/restart-button-local-restart-button:
+  en: 9ec5d0eaa7d92a61
+  zh: b76877fc349c0836
+/restart-button-local-restart-button/summary:
+  en: d2ebf050da09538c
+  zh: 8ffad96068f45731
+/restart-button-local-restart-button/table-of-contents:
+  en: 3256f98784414467
+  zh: c4e7708fc39918cc
+/restart-button-local-restart-button/use-the-button:
+  en: f38c3b55d15bd3c3
+  zh: b83d9b2bceeed6c2
+/restart-button-local-restart-button/implementation-and-compatibility:
+  en: c2365546b3088331
+  zh: bc5444434d01eeaf
+/restart-button-local-restart-button/model-experience:
+  en: 4ed9930c0a929469
+  zh: f7538840fa8d5c1c
+/restart-button-local-restart-button/known-limitations:
+  en: 8f87cab71e5a2948
+  zh: be4f9948ff270904
+/restart-button-local-restart-button/dev-note:
+  en: c0e3cdb76f8af19e
+  zh: 003ba4e17b4b5269
