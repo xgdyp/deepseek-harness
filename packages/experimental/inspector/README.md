@@ -71,7 +71,7 @@ The Host plugin injects `webServer` and `connection` and accepts these fields:
 |---|---:|---|
 | `host` | `127.0.0.1` | Worker endpoint bind address; only loopback is accepted |
 | `port` | `9230` | First Worker endpoint port; occupied ports advance upward, while `0` requests an OS-assigned port |
-| `clientOrigins` | `[]` | Additional exact browser origins accepted by `/ingest`; loopback origins remain accepted |
+| `clientOrigins` | `[]` | Additional exact canonical web origins or custom-scheme authorities with a nonempty host (for example, `dsh-app://app`) accepted by `/ingest`; loopback origins remain accepted |
 | `captureFetch` | `true` | Wrap `globalThis.fetch` and publish every later call |
 | `maxRequestBodyBytes` | 8 MiB | Per-request captured request-body prefix |
 | `maxResponseBodyBytes` | 32 MiB | Per-request captured response-body prefix |
@@ -95,6 +95,8 @@ The Host plugin injects `webServer` and `connection` and accepts these fields:
 | `maxDisconnectedCordisTrees` | `8` | Last disconnected realm trees retained as non-live snapshots |
 
 The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-experimental-inspector) is the exhaustive source for accepted fields and their declarations.
+
+`clientOrigins` entries must contain only the canonical scheme and authority; paths, trailing slashes, credentials, query strings, fragments, and opaque origins such as `null` fail at load.
 
 The Host logs a `devtools://` URL after the Worker listens. The same Worker serves `/json`, `/json/list`, `/json/version`, the target WebSocket under `/devtools/page/<id>`, and the Client source at `/ingest`.
 

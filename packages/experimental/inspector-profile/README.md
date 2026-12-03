@@ -38,7 +38,7 @@ Press **Ctrl/Cmd+Shift+.** to open or collapse **NodeJS inspector** in the botto
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-[`cordis.patch.yml`](cordis.patch.yml) enables Session Inspector, the Statistics conversation view, and the NodeJS inspector backend with `captureFetch: true`, independently of debugging flags. See the Inspector [README](../inspector/README.md) for debugging and capture behavior. Each plugin owns its behavior and lifetime.
+[`cordis.patch.yml`](cordis.patch.yml) enables Session Inspector, the Statistics conversation view, and the NodeJS inspector backend with `captureFetch: true` and `clientOrigins: ['dsh-app://app']` for the desktop Client, independently of debugging flags. A later patch replaces the whole Inspector config; retain `clientOrigins` to keep the desktop Client connected and set `captureFetch` to the desired capture policy. See the Inspector [README](../inspector/README.md) for debugging and capture behavior. Each plugin owns its behavior and lifetime.
 
 </details>
 
@@ -57,7 +57,7 @@ None; the bundle adds no request content.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **Web only** — the inspection views require the Web application's Session services.
+- **Web application required** — the inspection views require the Web application's Session services, including when running inside the desktop application.
 - **Internal diagnostics** — the component switch remains available, but there is no dedicated Web debugging button. Explicit activation enables unredacted capture and local code execution; see the [security restrictions](../inspector/README.md#security).
 
 <a id="dev-note"></a>

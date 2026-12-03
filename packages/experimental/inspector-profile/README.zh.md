@@ -38,7 +38,7 @@ kind: "package-bundle"
 <details>
 <summary>实现内部细节 — 点击展开</summary>
 
-[`cordis.patch.yml`](cordis.patch.yml) 启用会话数据诊断 和 NodeJS 诊断 后端，并设置 `captureFetch: true`，不依赖调试参数。调试与采集行为见 Inspector [README](../inspector/README.zh.md)。每个插件负责自身行为与生命周期。
+[`cordis.patch.yml`](cordis.patch.yml) 启用会话数据诊断、统计会话视图和 NodeJS 诊断后端，设置 `captureFetch: true`，并为桌面 Client 设置 `clientOrigins: ['dsh-app://app']`，不依赖调试参数。后续 patch 会替换整个 Inspector 配置；保留 `clientOrigins` 以维持桌面 Client 连接，并按所需采集策略设置 `captureFetch`。调试与采集行为见 Inspector [README](../inspector/README.zh.md)。每个插件负责自身行为与生命周期。
 
 </details>
 
@@ -57,7 +57,7 @@ kind: "package-bundle"
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **仅支持 Web** — 检查视图依赖 Web 应用的 Session 服务。
+- **需要 Web 应用** — 检查视图依赖 Web 应用的 Session 服务，在桌面应用内运行时也一样。
 - **内部诊断** — 组件开关保持可用，但没有专用 Web 调试按钮。显式启用后会进行未脱敏采集并允许执行本地代码，请参阅[安全限制](../inspector/README.zh.md#security)。
 
 <a id="dev-note"></a>

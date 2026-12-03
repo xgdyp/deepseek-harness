@@ -4,6 +4,7 @@
       disabled: false
       config:
         captureFetch: true
+        clientOrigins: ['dsh-app://app']
     - id: session-inspector
       name: '@deepseek-ai/dsh-experimental-session-inspector'
     - id: client-ui-stats

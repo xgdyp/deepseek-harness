@@ -132,6 +132,7 @@ export interface InspectorHandle {
  * Resolve and validate all deployment-varying Inspector choices.
  * @param options - Partial caller configuration.
  * @returns A complete immutable configuration.
+ * @throws If an option is out of bounds or a Client origin is not a canonical scheme and authority with a nonempty host.
  */
 export function resolveInspectorOptions(options: InspectorOptions = {}): InspectorSpec {
   const spec: InspectorSpec = {
@@ -176,7 +177,9 @@ export function resolveInspectorOptions(options: InspectorOptions = {}): Inspect
     throw new Error('inspector: clientReconnectMaxMs must be at least clientReconnectBaseMs')
   }
   for (const origin of spec.clientOrigins) {
-    if (new URL(origin).origin !== origin) throw new Error(`inspector: client origin must be canonical: ${origin}`)
+    const url = new URL(origin)
+    const canonical = url.origin === 'null' ? `${url.protocol}//${url.host}` : url.origin
+    if (url.host === '' || canonical !== origin) throw new Error(`inspector: client origin must be canonical: ${origin}`)
   }
   return spec
 }

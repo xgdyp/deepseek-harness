@@ -71,7 +71,7 @@ Host 插件注入 `webServer` 和 `connection`，接受以下字段：
 |---|---:|---|
 | `host` | `127.0.0.1` | Worker endpoint 监听地址；只接受 loopback |
 | `port` | `9230` | Worker endpoint 起始端口；端口占用时向上递增，`0` 表示由操作系统分配 |
-| `clientOrigins` | `[]` | `/ingest` 额外接受的精确浏览器 origin；loopback origin 始终允许 |
+| `clientOrigins` | `[]` | `/ingest` 额外接受的精确、规范化 Web origin 或具有非空 host 的自定义 scheme authority（例如 `dsh-app://app`）；loopback origin 始终允许 |
 | `captureFetch` | `true` | 包装 `globalThis.fetch` 并发布之后的每次调用 |
 | `maxRequestBodyBytes` | 8 MiB | 每次请求保留的 request body 前缀 |
 | `maxResponseBodyBytes` | 32 MiB | 每次请求保留的 response body 前缀 |
@@ -95,6 +95,8 @@ Host 插件注入 `webServer` 和 `connection`，接受以下字段：
 | `maxDisconnectedCordisTrees` | `8` | 作为非实时快照保留的最近断联 realm 树数量 |
 
 生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-experimental-inspector)是全部已接受字段及其声明的详尽来源。
+
+`clientOrigins` 条目必须只包含规范化的 scheme 和 authority；路径、尾部斜杠、凭据、查询字符串、fragment 和 `null` 等不透明 origin 都会导致加载失败。
 
 Worker 监听后，Host 会记录一个 `devtools://` URL。同一个 Worker 提供 `/json`、`/json/list`、`/json/version`、`/devtools/page/<id>` target WebSocket 和 `/ingest` Client source。
 

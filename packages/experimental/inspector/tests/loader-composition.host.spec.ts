@@ -15,6 +15,7 @@ import open from 'open'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as Inspector from '../src/index.ts'
 import { INSPECTOR_BOOTSTRAP_PATH } from '../src/shared/web.ts'
+import { parseInspectorClientBootstrap } from '../src/shared/bridge/control-codec.ts'
 
 vi.mock('open', () => ({ default: vi.fn(async () => undefined), apps: { chrome: 'chrome' } }))
 
@@ -29,18 +30,27 @@ afterEach(async () => {
   vi.clearAllMocks()
 })
 
-/** Collect an upgrade refusal after its response and socket have closed. */
-async function refusedUpgrade(url: string, origin: string): Promise<{ statusCode: number | undefined; headers: IncomingHttpHeaders }> {
+/** Collect the upgrade status after its response or upgraded socket has closed. */
+async function requestUpgrade(
+  url: string,
+  origin: string,
+  protocol?: string,
+): Promise<{ statusCode: number | undefined; headers: IncomingHttpHeaders }> {
   return new Promise((resolve, reject) => {
-    const request = httpRequest(url, { agent: false, headers: { origin, connection: 'Upgrade', upgrade: 'websocket' } })
+    const request = httpRequest(url, { agent: false, headers: {
+      origin, connection: 'Upgrade', upgrade: 'websocket',
+      'sec-websocket-version': '13', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==',
+      ...(protocol === undefined ? {} : { 'sec-websocket-protocol': protocol }),
+    } })
     request.once('response', (response) => {
       response.once('error', reject)
       response.resume()
       request.once('close', () => { resolve({ statusCode: response.statusCode, headers: response.headers }) })
     })
-    request.once('upgrade', (_response, socket) => {
+    request.once('upgrade', (response, socket) => {
+      socket.once('error', reject)
+      socket.once('close', () => { resolve({ statusCode: response.statusCode, headers: response.headers }) })
       socket.destroy()
-      reject(new Error('Inspector upgrade unexpectedly admitted'))
     })
     request.once('error', reject)
     request.end()
@@ -55,6 +65,7 @@ describe('experimental Inspector through a real Loader composition', () => {
       new URL('../../inspector-profile/cordis.patch.yml', import.meta.url),
     ))])
     const inspector = entries.find(entry => entry.id === 'experimental-inspector')!
+    const inspectorConfig = inspector.config as Record<string, unknown>
     await writeFile(configPath, JSON.stringify([
       { name: '@deepseek-ai/dsh-host-webserver', config: { host: '127.0.0.1', port: 0 } },
       { name: 'fixture:connection' },
@@ -89,7 +100,9 @@ describe('experimental Inspector through a real Loader composition', () => {
       name: 'cordis:include',
       config: {
         path: pathToFileURL(configPath).href,
-        patches: [{ insert: [inspector] }, { id: 'experimental-inspector', config: { port: 0, captureFetch: false } }],
+        patches: [{ insert: [inspector] }, {
+          id: 'experimental-inspector', config: { ...inspectorConfig, port: 0, captureFetch: false },
+        }],
       },
     })
     await context.loader.await()
@@ -108,7 +121,21 @@ describe('experimental Inspector through a real Loader composition', () => {
       expect((await context!.inspector.cordis.getTree()).host?.source.kind).toBe('host')
     })
     const bootstrap = await api.fetch(new Request(`http://localhost${INSPECTOR_BOOTSTRAP_PATH}`), connection.browserPeer)
-    expect(await bootstrap.json()).toHaveProperty('endpoint', expect.stringContaining('/ingest'))
+    const client = parseInspectorClientBootstrap(await bootstrap.json())
+    expect(client.endpoint).toContain('/ingest')
+    const ingest = new URL(client.endpoint)
+    ingest.protocol = 'http:'
+    for (const [requestOrigin, protocol, status] of [
+      ['dsh-app://app', client.protocol, 101],
+      ['http://127.0.0.1:3080', client.protocol, 101],
+      ['dsh-app://app', 'wrong-token', 403],
+      ['dsh-app://app', undefined, 403],
+      ['dsh-app://untrusted', client.protocol, 403],
+      ['https://untrusted.invalid', client.protocol, 403],
+    ] as const) {
+      const upgraded = await requestUpgrade(ingest.href, requestOrigin, protocol)
+      expect(upgraded.statusCode).toBe(status)
+    }
 
     const origin = context.webServer.getOrigin()
     for (const [requestOrigin, status] of [[origin, 401], ['http://untrusted.invalid', 403]] as const) {
@@ -116,7 +143,7 @@ describe('experimental Inspector through a real Loader composition', () => {
       expect(page.status).toBe(status)
       expect(page.headers.get('cache-control')).toBe('no-store')
       await page.text()
-      const upgraded = await refusedUpgrade(`${origin}/inspector/devtools/cdp`, requestOrigin)
+      const upgraded = await requestUpgrade(`${origin}/inspector/devtools/cdp`, requestOrigin)
       expect(upgraded.statusCode).toBe(status)
       expect(upgraded.headers['cache-control']).toBe('no-store')
     }
